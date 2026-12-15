@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DitalApp</title>
+<link rel="icon" href="isotipo.png">
+<style>
+:root{--rojo:#e1262f;--fondo:#0b0b0e;--panel:#15151a;--borde:#2c2c33;--texto:#f2f2f4;--suave:#a4a4ad}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% -10%,rgba(225,38,47,.12),transparent 40%),var(--fondo);color:var(--texto);font:400 15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;background:rgba(11,11,14,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1f1f25}
+.top-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
+.marca img{height:30px}
+.acciones{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.plat{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border-radius:999px;border:1px solid rgba(127,127,140,.45);text-decoration:none;font-size:12.5px;font-weight:700;white-space:nowrap;color:#d4d4da}
+.plat:hover,.plat:focus-visible{border-color:var(--rojo);color:#fff}
+.btn{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--borde);background:transparent;color:var(--texto);font:inherit;font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--rojo)}
+.btn.pri{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
+main{max-width:1080px;margin:0 auto;padding:28px 16px 60px}
+.login{max-width:400px;margin:6vh auto 0;background:var(--panel);border:1px solid var(--borde);border-radius:16px;padding:28px}
+.login h1{margin:0 0 4px;font-size:26px}
+.login p{color:var(--suave);margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--borde);background:#0f0f13;color:var(--texto);padding:0 12px;font:inherit}
+input:focus{outline:2px solid var(--rojo);outline-offset:1px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.link{background:none;border:0;color:var(--suave);text-decoration:underline;cursor:pointer;font:inherit;padding:8px 0}
+.msg{margin-top:14px;font-size:14px;border-radius:10px;padding:10px 12px}
+.msg.err{background:#2a1013;border:1px solid #6b1c21;color:#ffd5d7}
+.msg.ok{background:#0f2418;border:1px solid #1e5a36;color:#cdeedb}
+h2{font-size:28px;margin:0 0 4px}
+.sub{color:var(--suave);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:18px;min-height:120px}
+.card:hover,.card:focus-visible{border-color:var(--rojo)}
+.card strong{display:block;font-size:17px;margin-bottom:6px}
+.card span{color:var(--suave);font-size:14px}
+.card.off{opacity:.55;pointer-events:none}
+.nota{margin-top:26px;color:var(--suave);font-size:13px;border-top:1px solid #1f1f25;padding-top:14px}
+[hidden]{display:none!important}
+@media (max-width:620px){.plat-txt{display:none}.plat{padding:0 10px}.marca span{display:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sesion.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="marca"><img src="isotipo.png" alt="Ditalcar"><span>DitalApp</span></div>
+    <nav class="acciones" id="acciones" aria-label="Otras plataformas"></nav>
+  </div>
+</header>
+
+<main>
+  <!-- Ingreso: mismo correo y contraseña que Seguimiento Comercial y Call center BDC -->
+  <section class="login" id="v-login" hidden>
+    <h1>Bienvenido</h1>
+    <p>Ingresa con tu correo corporativo y la misma contraseña de las plataformas de gestión.</p>
+    <form id="f-login" novalidate>
+      <label for="email">Correo corporativo</label>
+      <input id="email" type="email" autocomplete="username" placeholder="nombre@ditalcar.cl" required>
+      <label for="pass">Contraseña</label>
+      <input id="pass" type="password" autocomplete="current-password" required>
+      <div class="fila"><button class="btn pri" type="submit" id="b-login">Ingresar</button></div>
+    </form>
+    <button class="link" type="button" id="b-olvido">Olvidé mi contraseña</button>
+    <div class="msg" id="m-login" role="status" hidden></div>
+  </section>
+
+  <!-- Nueva contraseña (al volver desde el correo de recuperación) -->
+  <section class="login" id="v-nueva" hidden>
+    <h1>Nueva contraseña</h1>
+    <p>Mínimo 10 caracteres, con letras y números. Sirve también para las otras plataformas.</p>
+    <form id="f-nueva" novalidate>
+      <label for="pass1">Nueva contraseña</label>
+      <input id="pass1" type="password" autocomplete="new-password" required>
+      <label for="pass2">Repítela</label>
+      <input id="pass2" type="password" autocomplete="new-password" required>
+      <div class="fila"><button class="btn pri" type="submit">Guardar</button></div>
+    </form>
+    <div class="msg" id="m-nueva" role="status" hidden></div>
+  </section>
+
+  <!-- Inicio -->
+  <section id="v-inicio" hidden>
+    <h2 id="saludo">Hola</h2>
+    <p class="sub">Elige qué quieres gestionar.</p>
+    <div class="grid">
+      <a class="card" href="devoluciones/"><strong>Devoluciones por anulación</strong><span>Casos de devolución de dinero, plazos de 10 días hábiles y semáforo por perfil.</span></a>
+      <a class="card" id="c-dito" hidden><strong>DitalApp completa</strong><span>Solicitudes, ventas, contabilidad y más (servidor de la oficina).</span></a>
+    </div>
+    <div class="fila"><button class="btn" type="button" onclick="DITO.salir()">Salir</button></div>
+    <p class="nota" id="nota-nuc">Las demás pantallas de DitalApp (solicitudes, ventas, contabilidad) se suman aquí cuando el servidor de la oficina quede en línea.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  const $ = (s) => document.querySelector(s);
+  const D = window.DITO;
+  const cfg = window.DITO_CONFIG;
+  const ver = (id) => ["#v-login","#v-nueva","#v-inicio"].forEach(v => $(v).hidden = (v !== id));
+  const msg = (el, texto, tipo) => { el.textContent = texto; el.className = "msg " + (tipo || "err"); el.hidden = !texto; };
+
+  // Botones a las plataformas de Luis (visibles para todos; cada una filtra lo suyo).
+  for (const p of cfg.plataformas){
+    const a = document.createElement("a");
+    a.className = "plat"; a.href = p.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.title = "Abrir " + p.nombre + " en una pestaña nueva";
+    a.innerHTML = '<span aria-hidden="true">↗</span><span class="plat-txt"></span>';
+    a.querySelector(".plat-txt").textContent = p.nombre;
+    a.setAttribute("aria-label", p.nombre);
+    $("#acciones").append(a);
+  }
+  if (cfg.ditalappNucUrl){ const c = $("#c-dito"); c.href = cfg.ditalappNucUrl; c.hidden = false; $("#nota-nuc").hidden = true; }
+
+  async function mostrarInicio(session){
+    await D.registrarPersona(session.user);
+    let nombre = D.nombreDesdeCorreo(session.user.email);
+    try { const { data } = await D.sb.from("dito_personas").select("nombre").eq("id", session.user.id).maybeSingle(); if (data && data.nombre) nombre = data.nombre; } catch(e){}
+    $("#saludo").textContent = "Hola, " + nombre.split(" ")[0];
+    const volver = new URLSearchParams(location.search).get("volver");
+    // Solo se vuelve a páginas de este mismo sitio.
+    if (volver && volver.startsWith("/") && !volver.startsWith("//")) { location.replace(volver); return; }
+    ver("#v-inicio");
+  }
+
+  let recuperando = false;
+  D.sb.auth.onAuthStateChange((evento, session) => {
+    if (evento === "PASSWORD_RECOVERY"){ recuperando = true; ver("#v-nueva"); }
+  });
+
+  $("#f-login").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = $("#email").value.trim().toLowerCase();
+    const pass = $("#pass").value;
+    if (!/^[^@\s]+@ditalcar\.cl$/.test(email)) return msg($("#m-login"), "Usa tu correo @ditalcar.cl.");
+    if (!pass) return msg($("#m-login"), "Escribe tu contraseña.");
+    const b = $("#b-login"); b.disabled = true; msg($("#m-login"), "");
+    const { data, error } = await D.sb.auth.signInWithPassword({ email, password: pass });
+    b.disabled = false;
+    if (error) return msg($("#m-login"), "Correo o contraseña incorrectos. Si es tu primera vez, pide tu acceso a Experiencia de Clientes.");
+    mostrarInicio(data.session);
+  });
+
+  $("#b-olvido").addEventListener("click", async () => {
+    const email = $("#email").value.trim().toLowerCase();
+    if (!/^[^@\s]+@ditalcar\.cl$/.test(email)) return msg($("#m-login"), "Escribe primero tu correo @ditalcar.cl.");
+    await D.sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+    msg($("#m-login"), "Si el correo está registrado, te llegará un enlace para crear una nueva contraseña.", "ok");
+  });
+
+  $("#f-nueva").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const p1 = $("#pass1").value, p2 = $("#pass2").value;
+    if (p1.length < 10 || !/[a-z]/i.test(p1) || !/\d/.test(p1)) return msg($("#m-nueva"), "Debe tener al menos 10 caracteres, letras y números.");
+    if (p1 !== p2) return msg($("#m-nueva"), "Las contraseñas no coinciden.");
+    const { error } = await D.sb.auth.updateUser({ password: p1 });
+    if (error) return msg($("#m-nueva"), "No se pudo guardar. Pide un nuevo enlace e inténtalo otra vez.");
+    recuperando = false;
+    const s = await D.sesionActual(); if (s) mostrarInicio(s); else ver("#v-login");
+  });
+
+  D.sesionActual().then((s) => { if (recuperando) return; if (s) mostrarInicio(s); else ver("#v-login"); });
+})();
+</script>
+</body>
+</html>
