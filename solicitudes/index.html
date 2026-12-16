@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Solicitudes · DitalApp</title>
+<link rel="icon" href="../isotipo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#9D202F;--negro:#1E1E1E;--burdeos:#28090A;--crema:#FFFEF1;--arena:#CAC59D;--tierra:#B7997B;--borde:#D9D3B0;--suave:#F8F5E0;--texto2:#5C564A}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--crema);color:var(--negro);font:400 15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Montserrat,Inter,system-ui,sans-serif;font-weight:600;line-height:1.25}
+a{color:inherit}
+.top{background:var(--burdeos);color:var(--crema)}
+.top-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.marca{display:flex;align-items:center;gap:14px;min-width:0}
+.marca img{height:26px;display:block}
+.marca span{font:600 .95rem Montserrat,sans-serif;padding-left:14px;border-left:1px solid rgba(255,254,241,.35);white-space:nowrap}
+.top-acc{display:flex;align-items:center;gap:8px}
+.top .btn{border-color:rgba(255,254,241,.45);color:var(--crema);min-height:40px;padding:0 14px;display:inline-flex;align-items:center;text-decoration:none}
+.top .btn:hover{border-color:var(--crema);background:rgba(255,254,241,.08)}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--tierra);background:transparent;color:var(--negro);font:600 .95rem Inter,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--rojo)}
+.btn.pri{background:var(--rojo);border-color:var(--rojo);color:var(--crema)}
+.btn.pri:hover{background:#85192a}
+.btn.rojo{border-color:var(--rojo);color:var(--rojo)}
+.btn.chico{min-height:40px;padding:0 12px;font-size:.88rem}
+.btn:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:30px 20px 56px}
+h1{font-size:1.7rem;margin:0 0 4px}
+h2{font-size:1.15rem;margin:0 0 8px}
+.sub{color:var(--texto2);margin:0 0 18px}
+label,.lbl{display:block;font-size:.88rem;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=tel],input[type=email],input[type=search],input[type=date],select,textarea{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--tierra);background:#fff;color:var(--negro);padding:0 13px;font:inherit}
+textarea{padding:10px 13px;min-height:96px}
+input:disabled,select:disabled,textarea:disabled,input[readonly]{background:var(--suave);color:var(--negro);opacity:1}
+label.chk{display:flex;align-items:center;gap:9px;font-weight:400;font-size:.95rem;margin:0;min-height:44px;cursor:pointer}
+input[type=radio]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--rojo)}
+fieldset{border:1px solid var(--borde);border-radius:12px;margin:16px 0 0;padding:6px 14px 14px;min-width:0}
+legend{font-size:.88rem;font-weight:600;padding:0 6px}
+.req{color:var(--rojo);font-weight:600}
+.ayuda{color:var(--texto2);font-size:.85rem;margin:4px 0 0}
+.msg{margin-top:14px;font-size:.92rem;border-radius:10px;padding:10px 12px}
+.msg.err{background:#fbe9e9;border:1px solid var(--rojo);color:#6d1520}
+.msg.ok{background:#eaf4ec;border:1px solid #2E7D4F;color:#1d5133}
+.msg.info{background:var(--suave);border:1px solid var(--tierra);color:var(--negro)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--borde);margin:18px 0}
+.tab{min-height:46px;padding:0 16px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;font:600 .95rem Montserrat,Inter,sans-serif;color:var(--texto2);cursor:pointer}
+.tab[aria-selected=true]{background:#fff;border-color:var(--borde);color:var(--rojo);box-shadow:inset 0 3px 0 var(--rojo)}
+.cnt{display:inline-block;min-width:22px;margin-left:6px;padding:0 7px;border-radius:999px;background:var(--rojo);color:var(--crema);font:600 .78rem/22px Inter,sans-serif;text-align:center}
+.filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filtros button{min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--tierra);background:#fff;font:500 .88rem Inter,sans-serif;cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--burdeos);border-color:var(--burdeos);color:var(--crema)}
+.filt2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-bottom:10px}
+.filt2>div{min-width:0}
+.cuenta{color:var(--texto2);font-size:.85rem;margin:0 0 10px}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;border-radius:999px;padding:1px 10px;border:1px solid var(--borde);background:var(--suave);color:var(--texto2);white-space:normal}
+.tag.rojo{background:#fbe9e9;border-color:var(--rojo);color:#6d1520}
+.tag.ok{background:#eaf4ec;border-color:#2E7D4F;color:#1d5133}
+.tag.ambar{background:#fff3d6;border-color:#B7791F;color:#7a4f0a}
+.vacio{background:#fff;border:1px dashed var(--borde);border-radius:14px;padding:22px;text-align:center;color:var(--texto2)}
+.vacio p{margin:0 0 10px}
+.sol{display:block;width:100%;text-align:left;background:#fff;color:var(--negro);border:1px solid var(--borde);border-radius:14px;padding:12px 14px;margin:0 0 10px;font:inherit;cursor:pointer;min-height:48px}
+.sol:hover{border-color:var(--rojo)}
+.sol .l1{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sol .num{font-size:.8rem;color:var(--texto2);font-weight:600}
+.sol .tit{display:block;font:600 1rem Montserrat,Inter,sans-serif;margin:4px 0 2px}
+.sol .peq{display:block;color:var(--texto2);font-size:.86rem}
+.sol .toca{margin-top:6px}
+.grupo{margin:0 0 20px}
+.grupo h2{margin:18px 0 8px}
+.tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tipo{display:block;width:100%;text-align:left;background:#fff;color:var(--negro);border:1px solid var(--borde);border-radius:14px;padding:12px 14px;font:inherit;min-height:48px}
+button.tipo{cursor:pointer}
+button.tipo:hover{border-color:var(--rojo)}
+.tipo.off{background:var(--suave);color:var(--texto2)}
+.tipo .tit{display:block;font:600 1rem Montserrat,Inter,sans-serif;color:var(--negro);margin-bottom:2px}
+.tipo .peq{display:block;font-size:.85rem;color:var(--texto2);margin-top:3px}
+.tipo .tag{margin-top:6px}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 16px 16px;margin-bottom:14px}
+.tarjeta h2{margin:0 0 6px}
+.pref{display:flex;align-items:center;gap:0}
+.pref>span{flex:none;min-height:46px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--tierra);border-right:0;border-radius:10px 0 0 10px;background:var(--suave);font-weight:600}
+.pref>input{border-radius:0 10px 10px 0;min-width:0}
+.rep{border:1px solid var(--borde);border-radius:12px;padding:2px 14px 14px;margin:10px 0;background:var(--crema)}
+.rep-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.rep-cab strong{font-size:.9rem}
+.botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.botones .btn{flex:1 1 200px}
+.archivos{list-style:none;margin:8px 0 0;padding:0}
+.archivos li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--borde)}
+.archivos li:last-child{border-bottom:0}
+.archivos .nom{flex:1 1 140px;min-width:0}
+.toca-caja{background:#fff;border:2px solid var(--rojo);border-radius:14px;padding:12px 16px;margin:0 0 14px}
+.toca-caja strong{display:block;font:600 1rem Montserrat,Inter,sans-serif;color:var(--rojo)}
+.cab-sol .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.cab-sol h1{margin:2px 0 6px}
+.meta{margin:8px 0 0;padding:0;list-style:none;color:var(--texto2);font-size:.92rem}
+.meta li{margin:2px 0}
+.meta b{color:var(--negro);font-weight:600}
+.datos{margin:0;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px 14px}
+.datos dt{font-weight:600;font-size:.88rem;color:var(--texto2)}
+.datos dd{margin:0;white-space:pre-wrap}
+.filas-det{margin:10px 0 0;padding-left:20px}
+.filas-det li{margin:4px 0}
+.linea{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--borde)}
+.linea li{position:relative;margin:0 0 16px;padding-left:12px}
+.linea li::before{content:"";position:absolute;left:-26px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--rojo);border:2px solid var(--crema)}
+.linea .cuando{font-size:.82rem;color:var(--texto2)}
+.linea .qt{font-weight:600}
+.linea .det{white-space:pre-wrap;margin:2px 0}
+.linea .quien{font-size:.85rem;color:var(--texto2)}
+.adjs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.panel{background:var(--suave);border:1px solid var(--tierra);border-radius:12px;padding:4px 14px 14px;margin-top:12px}
+.panel h3{margin:12px 0 0;font-size:1rem}
+.grupo-resp{margin-top:14px}
+.grupo-resp h3{margin:0 0 6px;font-size:1rem}
+.asig{list-style:none;margin:0;padding:0}
+.asig li{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.asig .quien{flex:1 1 180px;min-width:0}
+.fila-d{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:20px}
+dialog{border:1px solid var(--borde);border-radius:16px;background:var(--crema);color:var(--negro);padding:0;width:calc(100% - 24px);max-width:480px}
+dialog::backdrop{background:rgba(40,9,10,.55)}
+.dlg{padding:22px 22px 20px}
+.dlg h2{margin:0 0 6px}
+footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16px 20px;font:600 .9rem Montserrat,sans-serif}
+[hidden]{display:none!important}
+@media (max-width:620px){
+  .marca span{display:none}
+  h1{font-size:1.4rem}
+  main{padding:22px 14px 44px}
+  .tab{padding:0 11px;font-size:.88rem}
+  .filt2{grid-template-columns:1fr}
+  .datos{grid-template-columns:1fr;gap:2px}
+  .datos dd{margin-bottom:8px}
+  .btn{min-height:48px}
+  .dlg{padding:18px 16px 16px}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/sesion.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="marca"><img src="../assets/logo-texto-crema-hires.png" alt="DITALCAR"><span>Solicitudes</span></div>
+    <div class="top-acc">
+      <a class="btn" href="../">← Volver</a>
+      <button class="btn" type="button" id="b-salir">Salir</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p id="cargando" role="status">Cargando…</p>
+
+  <section id="bloqueo" hidden>
+    <p id="bloqueo-txt" role="alert"></p>
+    <p><a href="../">← Volver</a></p>
+  </section>
+
+  <section id="app" hidden>
+    <h1 id="titulo-pag" tabindex="-1">Solicitudes</h1>
+    <p class="sub" id="sub-pag">Pide lo que necesita tu local y sigue cómo va.</p>
+
+    <div class="msg err" id="m-err" role="alert" hidden></div>
+    <div class="msg ok" id="m-ok" role="status" hidden></div>
+
+    <div class="tabs" role="tablist" aria-label="Secciones" id="tabs" hidden></div>
+    <div id="vista"></div>
+  </section>
+</main>
+
+<dialog id="d-conf" aria-labelledby="dc-titulo">
+  <div class="dlg">
+    <h2 id="dc-titulo"></h2>
+    <p id="dc-texto"></p>
+    <div class="fila-d">
+      <button class="btn" type="button" id="dc-no">Cancelar</button>
+      <button class="btn pri" type="button" id="dc-si">Confirmar</button>
+    </div>
+  </div>
+</dialog>
+
+<footer>Experiencia que te lleva lejos</footer>
+
+<script>
+(function(){
+"use strict";
+const D = window.DITO;
+const $ = (s, r) => (r || document).querySelector(s);
+
+const RE_SOL = /^SOL-\d{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+const RE_RUTA = /^RUTA-[A-Z0-9-]{6,40}$/;
+const RE_PUNTO = /^[A-Za-z0-9._-]{1,40}$/;
+const BUCKET = "dito-solicitudes";
+const MAX_BYTES = 10 * 1024 * 1024;
+const MAX_ARCH = 10;
+const MAX_FILAS = 30;
+const TZ = "America/Santiago";
+const DIA = 86400000;
+
+const ESTADOS = {
+  RECIBIDA: "Ingresada", INFORMACION_REQUERIDA: "Falta información", PENDIENTE_APROBACION: "En aprobación",
+  EN_GESTION: "En gestión", RESUELTA_POR_CONFIRMAR: "Resuelta, por confirmar", RESUELTA: "Resuelta", RECHAZADA: "Rechazada"
+};
+const ACCIONES = {
+  APROBAR: "Aprobar", REVISAR_PROPUESTA: "Revisar propuesta", ENTREGAR_INFO: "Entregar información",
+  CONFIRMAR: "Confirmar si quedó resuelto", TOMAR: "Tomar", GESTIONAR: "En tu gestión"
+};
+const FAMILIAS = [
+  ["COLABORADORES", "Colaboradores"], ["EXPERIENCIA", "Experiencia"], ["COMERCIAL", "Comercial / Marketing"],
+  ["DOCUMENTACION", "Documentación"], ["UNIDADES", "Unidades"], ["INSUMOS_SHOWROOM", "Insumos"], ["OTROS", "Otros"]
+];
+
+let acc = null;            // lo que devuelve dito_sol_mi_acceso
+let filas = [];            // lo que devuelve dito_sol_lista
+let tabActual = null;
+let tokVista = 0;          // para ignorar respuestas viejas si la persona ya cambió de pantalla
+let enviando = false;      // evita doble envío
+const filtro = { estado: "abiertas", local: "", q: "" };
+
+// ---------- utilidades ----------
+function h(tag, attrs){
+  const e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(k => {
+    const v = attrs[k];
+    if (v === false || v == null) return;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.slice(0,2) === "on") e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  });
+  for (let i = 2; i < arguments.length; i++){
+    const c = arguments[i];
+    if (c == null || c === false) continue;
+    if (Array.isArray(c)) c.forEach(x => { if (x != null && x !== false) e.appendChild(typeof x === "string" ? document.createTextNode(x) : x); });
+    else e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return e;
+}
+function vaciar(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+function setMsg(el, texto){ el.textContent = texto || ""; el.hidden = !texto; }
+function errTexto(e, defecto){
+  const m = e && e.message ? String(e.message) : "";
+  if (/failed to fetch|networkerror|load failed|network request/i.test(m)) return "No hay conexión. Revisa tu internet e intenta de nuevo.";
+  return m || defecto;
+}
+let tOk = null;
+function avisoOk(t){ setMsg($("#m-ok"), t); clearTimeout(tOk); if (t) tOk = setTimeout(() => setMsg($("#m-ok"), ""), 8000); }
+function avisoErr(t){ setMsg($("#m-err"), t); }
+function arriba(){ try { window.scrollTo(0, 0); } catch(e){} }
+async function ocupado(btn, texto, fn){
+  const t = btn.textContent;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = texto;
+  try { return await fn(); }
+  finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = t; }
+}
+function partesFecha(d){
+  const o = {};
+  new Intl.DateTimeFormat("es-CL", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false })
+    .formatToParts(d).forEach(p => { o[p.type] = p.value; });
+  if (o.hour === "24") o.hour = "00";
+  return o;
+}
+function fmtDia(iso){
+  const d = new Date(iso); if (!iso || isNaN(d)) return "";
+  const o = partesFecha(d); return o.day + "-" + o.month + "-" + o.year;
+}
+function fmtFechaHora(iso){
+  const d = new Date(iso); if (!iso || isNaN(d)) return "";
+  const o = partesFecha(d); return o.day + "-" + o.month + "-" + o.year + " " + o.hour + ":" + o.minute;
+}
+function fmtMonto(v){
+  const s = String(v == null ? "" : v).trim();
+  if (/^\d{1,12}$/.test(s)) return "$" + Number(s).toLocaleString("es-CL");
+  return s ? "$" + s : "";
+}
+function sinTildes(s){ return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+function esCerrada(r){ return r.cerrada != null || r.estado === "RESUELTA" || r.estado === "RECHAZADA"; }
+function nombreSeguro(n){ return String(n || "archivo").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9._-]/g, "_").slice(-60); }
+function chip(estado){
+  const c = estado === "RESUELTA" ? "ok" : (estado === "RECHAZADA" || estado === "INFORMACION_REQUERIDA") ? "rojo" : estado === "RESUELTA_POR_CONFIRMAR" ? "ambar" : "";
+  return h("span", { class: "tag" + (c ? " " + c : ""), text: ESTADOS[estado] || String(estado || "") });
+}
+function textoPlazo(dias, corridos, defecto){
+  if (!dias) return "";
+  const n = Number(dias);
+  const u = corridos ? (n === 1 ? "día" : "días") : (n === 1 ? "día hábil" : "días hábiles");
+  return "Plazo de gestión: " + n + " " + u + (defecto ? " (por defecto)" : "");
+}
+function finDeSemana(d){
+  const w = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(d);
+  return w === "Sat" || w === "Sun";
+}
+// Vencimiento = inicio de gestión + plazo (hábiles lun-vie, o corridos) + minutos de pausa.
+function vencimiento(s){
+  if (!s.sla_dias || !s.gestion_desde) return null;
+  let t = new Date(s.gestion_desde).getTime();
+  if (isNaN(t)) return null;
+  const n = Number(s.sla_dias);
+  if (s.sla_corridos) t += n * DIA;
+  else { let c = 0; while (c < n){ t += DIA; if (!finDeSemana(new Date(t))) c++; } }
+  t += (Number(s.pausa_min) || 0) * 60000;
+  return new Date(t);
+}
+
+// ---------- confirmación (rechazar, cerrar, quitar) ----------
+function confirmar(titulo, texto, okTxt){
+  const d = $("#d-conf");
+  if (typeof d.showModal !== "function") return Promise.resolve(window.confirm(titulo + "\n" + texto));
+  return new Promise(res => {
+    $("#dc-titulo").textContent = titulo;
+    $("#dc-texto").textContent = texto;
+    $("#dc-si").textContent = okTxt || "Confirmar";
+    let hecho = false;
+    const fin = v => { if (hecho) return; hecho = true; d.onclose = null; if (d.open) d.close(); res(v); };
+    $("#dc-si").onclick = () => fin(true);
+    $("#dc-no").onclick = () => fin(false);
+    d.onclose = () => fin(false);
+    d.onmousedown = e => { if (e.target === d) fin(false); };
+    d.showModal();
+    $("#dc-no").focus();
+  });
+}
+
+// ---------- archivos ----------
+function selectorArchivos(opts){
+  opts = opts || {};
+  const max = opts.max || MAX_ARCH;
+  let files = [];
+  const err = h("div", { class: "msg err", role: "alert", hidden: true });
+  const ul = h("ul", { class: "archivos" });
+  const input = h("input", { type: "file", accept: "image/*,.pdf", multiple: true, hidden: true, tabindex: "-1", "aria-hidden": "true" });
+  const btn = h("button", { class: "btn", type: "button", text: opts.boton || "Adjuntar archivo" });
+  btn.addEventListener("click", () => input.click());
+  function pintar(){
+    vaciar(ul);
+    files.forEach((f, i) => ul.appendChild(h("li", null,
+      h("span", { class: "nom", text: f.name }),
+      h("button", { class: "btn chico", type: "button", text: "Quitar", "aria-label": "Quitar " + f.name, onclick: () => { files.splice(i, 1); pintar(); btn.focus(); } }))));
+    btn.hidden = files.length >= max;
+  }
+  input.addEventListener("change", () => {
+    const nuevos = Array.from(input.files || []); input.value = "";
+    const msgs = [];
+    nuevos.forEach(f => {
+      const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+      if (!/^image\//.test(f.type) && !pdf) msgs.push("«" + f.name + "»: solo se aceptan imágenes o PDF.");
+      else if (f.size > MAX_BYTES) msgs.push("«" + f.name + "» pesa más de 10 MB.");
+      else if (files.length >= max) msgs.push("Máximo " + max + " archivos.");
+      else files.push(f);
+    });
+    setMsg(err, msgs.filter((x, i, a) => a.indexOf(x) === i).join(" "));
+    pintar();
+  });
+  const nodo = h("div", null,
+    h("p", { class: "lbl", text: opts.etiqueta || "Adjuntos (opcional)" }),
+    h("p", { class: "ayuda", text: "Imágenes o PDF, hasta 10 MB cada uno (máximo " + max + ")." }),
+    btn, input, err, ul);
+  pintar();
+  return { nodo, archivos: () => files.slice(), limpiar: () => { files = []; pintar(); } };
+}
+async function subirArchivos(id, files){
+  const out = [];
+  for (const f of files){
+    const pdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+    const ruta = id + "/" + crypto.randomUUID() + "-" + nombreSeguro(f.name);
+    const { error } = await D.sb.storage.from(BUCKET).upload(ruta, f, { contentType: f.type || (pdf ? "application/pdf" : undefined) });
+    if (error){ const e = new Error("No se pudo subir «" + f.name + "»."); e.subidos = out; throw e; }
+    out.push({ ruta, nombre: f.name, tipo: f.type || (pdf ? "application/pdf" : ""), tamano: f.size });
+  }
+  return out;
+}
+// La ventana se abre ANTES de esperar la URL (si no, iOS bloquea la apertura).
+async function verArchivo(adj, btn, alError){
+  const w = window.open("about:blank", "_blank");
+  const t = btn ? btn.textContent : "";
+  if (btn){ btn.disabled = true; btn.textContent = "Abriendo…"; }
+  try {
+    const { data, error } = await D.sb.storage.from(BUCKET).createSignedUrl(adj.ruta, 60);
+    if (error || !data || !data.signedUrl) throw (error || new Error("sin url"));
+    if (w){ try { w.opener = null; } catch(e){} w.location.href = data.signedUrl; }
+    else { const a = h("a", { href: data.signedUrl, target: "_blank", rel: "noopener" }); document.body.appendChild(a); a.click(); a.remove(); }
+  } catch(e){
+    if (w) w.close();
+    (alError || avisoErr)("No se pudo abrir el archivo. " + errTexto(e, "Intenta de nuevo."));
+  } finally {
+    if (btn){ btn.disabled = false; btn.textContent = t; }
+  }
+}
+
+// ---------- navegación ----------
+function leerUrl(){
+  const p = new URL(location.href).searchParams;
+  return { id: p.get("id"), nuevo: p.get("nuevo"), local: p.get("local"), ruta: p.get("ruta"), punto: p.get("punto") };
+}
+function setUrl(q, modo){
+  if (modo === "none") return;
+  try {
+    const u = new URL(location.href);
+    u.search = "";
+    Object.keys(q || {}).forEach(k => { if (q[k]) u.searchParams.set(k, q[k]); });
+    (modo === "push" ? history.pushState : history.replaceState).call(history, null, "", u.toString());
+  } catch(e){}
+}
+function vistaLista(){ $("#tabs").hidden = false; $("#sub-pag").hidden = false; }
+function vistaCompleta(){ $("#tabs").hidden = true; $("#sub-pag").hidden = true; }
+async function enrutar(){
+  const q = leerUrl();
+  avisoErr(""); avisoOk("");
+  if (q.id){
+    if (RE_SOL.test(q.id)) return abrirDetalle(q.id, { url: "none" });
+    await irLista(tabActual, "replace");
+    avisoErr("Ese número de solicitud no es válido.");
+    return;
+  }
+  if (q.nuevo) return abrirNuevoDirecto(q);
+  return irLista(tabActual, "none");
+}
+
+// ---------- lista ----------
+async function recargarLista(){
+  const { data, error } = await D.sb.rpc("dito_sol_lista");
+  if (error){ filas = []; avisoErr(errTexto(error, "No se pudo cargar la lista de solicitudes.")); return false; }
+  filas = Array.isArray(data) ? data : [];
+  return true;
+}
+function pestanasDisponibles(){
+  const l = [];
+  const pend = filas.filter(r => r.mi_accion).length;
+  if (pend > 0 || acc.bandeja) l.push({ id: "porhacer", txt: "Por hacer", n: pend });
+  if (acc.ficha) l.push({ id: "mias", txt: "Mis solicitudes" });
+  if (filas.some(r => !r.mia)) l.push({ id: "todas", txt: "Todas" });
+  if (acc.ficha && acc.procesos.length) l.push({ id: "nueva", txt: "Nueva solicitud" });
+  if (acc.admin) l.push({ id: "resp", txt: "Responsables" });
+  return l;
+}
+function renderTabs(disp){
+  const box = $("#tabs"); vaciar(box);
+  disp.forEach(t => {
+    const b = h("button", { class: "tab", role: "tab", type: "button", id: "t-" + t.id, "aria-selected": "false", tabindex: "-1", onclick: () => { mostrarTab(t.id); } },
+      t.txt, t.n > 0 ? h("span", { class: "cnt", text: String(t.n), "aria-label": t.n + " pendientes" }) : null);
+    box.appendChild(b);
+  });
+}
+function marcarTab(id){
+  $("#tabs").querySelectorAll("[role=tab]").forEach(b => {
+    const on = b.id === "t-" + id;
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;
+  });
+}
+async function irLista(tab, modoUrl){
+  const tok = ++tokVista;
+  setUrl({}, modoUrl || "replace");
+  vistaLista();
+  avisoErr("");
+  vaciar($("#vista")); $("#vista").appendChild(h("p", { role: "status", text: "Cargando…" }));
+  await recargarLista();
+  if (tok !== tokVista) return;
+  const disp = pestanasDisponibles();
+  renderTabs(disp);
+  if (!tab || !disp.some(x => x.id === tab)){
+    tab = (disp.find(x => x.id === "porhacer" && x.n > 0) || disp.find(x => x.id === "mias") || disp.find(x => x.id === "todas")
+      || disp.find(x => x.id === "nueva") || disp.find(x => x.id === "resp") || disp[0] || {}).id;
+  }
+  if (!tab){ vaciar($("#vista")); $("#vista").appendChild(h("div", { class: "vacio" }, h("p", { text: "Por ahora no hay nada para mostrar aquí." }))); return; }
+  mostrarTab(tab, true);
+}
+function mostrarTab(id, sinUrl){
+  tabActual = id;
+  tokVista++;
+  if (!sinUrl) setUrl({}, "replace");
+  vistaLista();
+  if (!sinUrl) avisoErr("");
+  marcarTab(id);
+  if (id === "nueva") renderNuevaPaso1();
+  else if (id === "resp") renderResponsables();
+  else renderLista(id);
+}
+function tarjetaSol(r){
+  return h("button", { class: "sol", type: "button", onclick: () => { abrirDetalle(r.id, { url: "push" }); } },
+    h("span", { class: "l1" }, h("span", { class: "num", text: "N° " + r.id }), chip(r.estado)),
+    h("span", { class: "tit", text: r.proceso_nombre }),
+    h("span", { class: "peq", text: r.local }),
+    (r.responsable && !r.cerrada) ? h("span", { class: "peq", text: "Lo tiene: " + r.responsable }) : null,
+    h("span", { class: "peq", text: "Actualizada el " + fmtDia(r.actualizado) }),
+    r.mi_accion ? h("span", { class: "toca" }, h("span", { class: "tag rojo", text: ACCIONES[r.mi_accion] || "Pendiente" })) : null);
+}
+function puedeCrear(){ return !!(acc.ficha && acc.procesos.length); }
+function renderLista(id){
+  const v = $("#vista"); vaciar(v);
+  if (id === "porhacer"){
+    const d = filas.filter(r => r.mi_accion);
+    if (!d.length) v.appendChild(h("div", { class: "vacio" }, h("p", { text: "No tienes nada pendiente por ahora." })));
+    else d.forEach(r => v.appendChild(tarjetaSol(r)));
+    return;
+  }
+  if (id === "mias"){
+    const d = filas.filter(r => r.mia === true);
+    if (!d.length){
+      const caja = h("div", { class: "vacio" }, h("p", { text: "Aún no has hecho ninguna solicitud." }));
+      if (puedeCrear()) caja.appendChild(h("button", { class: "btn pri", type: "button", text: "Hacer una solicitud", onclick: () => mostrarTab("nueva") }));
+      v.appendChild(caja);
+    } else d.forEach(r => v.appendChild(tarjetaSol(r)));
+    return;
+  }
+  // Todas
+  const locales = filas.map(r => r.local).filter((x, i, a) => x && a.indexOf(x) === i).sort((a, b) => a.localeCompare(b, "es"));
+  const grupo = h("div", { class: "filtros", role: "group", "aria-label": "Estado" });
+  const lista = h("div"), cuenta = h("p", { class: "cuenta", role: "status" });
+  const botones = [["abiertas", "Abiertas"], ["cerradas", "Cerradas"], ["todas", "Todas"]].map(([k, t]) => {
+    const b = h("button", { type: "button", text: t, "aria-pressed": filtro.estado === k ? "true" : "false", onclick: () => {
+      filtro.estado = k; botones.forEach(x => x.b.setAttribute("aria-pressed", x.k === filtro.estado ? "true" : "false")); pintar();
+    } });
+    grupo.appendChild(b);
+    return { k, b };
+  });
+  const selLocal = h("select", { id: "f-local" }, h("option", { value: "", text: "Todos los locales" }),
+    locales.map(l => h("option", { value: l, text: l })));
+  if (locales.indexOf(filtro.local) < 0) filtro.local = "";
+  selLocal.value = filtro.local;
+  selLocal.addEventListener("change", () => { filtro.local = selLocal.value; pintar(); });
+  const bus = h("input", { type: "search", id: "f-buscar", placeholder: "N° o tipo de solicitud", autocomplete: "off" });
+  bus.value = filtro.q;
+  bus.addEventListener("input", () => { filtro.q = bus.value; pintar(); });
+  function pintar(){
+    const q = sinTildes(filtro.q).trim();
+    const d = filas.filter(r => {
+      if (filtro.estado === "abiertas" && esCerrada(r)) return false;
+      if (filtro.estado === "cerradas" && !esCerrada(r)) return false;
+      if (filtro.local && r.local !== filtro.local) return false;
+      if (q && sinTildes(r.id).indexOf(q) < 0 && sinTildes(r.proceso_nombre).indexOf(q) < 0) return false;
+      return true;
+    });
+    vaciar(lista);
+    cuenta.textContent = d.length === 1 ? "1 solicitud" : d.length + " solicitudes";
+    if (!d.length) lista.appendChild(h("div", { class: "vacio" }, h("p", { text: "No hay solicitudes con estos filtros." })));
+    else d.forEach(r => lista.appendChild(tarjetaSol(r)));
+  }
+  v.appendChild(grupo);
+  v.appendChild(h("div", { class: "filt2" },
+    h("div", null, h("label", { for: "f-local", text: "Local" }), selLocal),
+    h("div", null, h("label", { for: "f-buscar", text: "Buscar" }), bus)));
+  v.appendChild(cuenta); v.appendChild(lista);
+  pintar();
+}
+
+// ---------- nueva solicitud · paso 1: elegir tipo ----------
+function procesosElegibles(){ return acc.procesos.filter(p => p.manual !== false); }
+function familiaDe(p){ return FAMILIAS.some(f => f[0] === p.familia) ? p.familia : "OTROS"; }
+function tarjetaTipo(p){
+  const plazo = textoPlazo(p.sla_dias, p.sla_corridos, p.sla_defecto);
+  const cuerpo = [
+    h("span", { class: "tit", text: p.nombre }),
+    p.descripcion ? h("span", { class: "peq", text: p.descripcion }) : null,
+    plazo ? h("span", { class: "peq", text: plazo }) : null
+  ];
+  if (p.disponibilidad === "BETA" || p.disponibilidad === "CONSTRUCCION")
+    return h("div", { class: "tipo off" }, cuerpo, h("span", { class: "tag", text: "Pronto" }));
+  return h("button", { class: "tipo", type: "button", onclick: () => abrirFormulario(p, {}) },
+    cuerpo, p.disponibilidad === "OCULTO" ? h("span", { class: "tag ambar", text: "Solo Experiencia" }) : null);
+}
+function renderNuevaPaso1(){
+  const v = $("#vista"); vaciar(v);
+  const lista = procesosElegibles();
+  if (!lista.length){ v.appendChild(h("div", { class: "vacio" }, h("p", { text: "Por ahora no hay tipos de solicitud disponibles para ti." }))); return; }
+  v.appendChild(h("p", { class: "sub", text: "Elige qué necesitas." }));
+  FAMILIAS.forEach(f => {
+    const ps = lista.filter(p => familiaDe(p) === f[0]);
+    if (!ps.length) return;
+    v.appendChild(h("section", { class: "grupo", "aria-label": f[1] }, h("h2", { text: f[1] }), h("div", { class: "tipos" }, ps.map(tarjetaTipo))));
+  });
+}
+async function abrirNuevoDirecto(q){
+  await irLista("nueva", "none");
+  const p = acc.procesos.find(x => x.codigo === q.nuevo);
+  if (!acc.ficha || !p || p.disponibilidad !== "ACTIVO"){
+    avisoErr("Ese tipo de solicitud no está disponible para tu cargo.");
+    setUrl({}, "replace");
+    return;
+  }
+  const ctx = { directo: true };
+  if (q.local && acc.locales.indexOf(q.local) >= 0) ctx.local = q.local;
+  if (q.ruta && RE_RUTA.test(q.ruta)) ctx.origen = { ruta: q.ruta, punto: q.punto && RE_PUNTO.test(q.punto) ? q.punto : "" };
+  abrirFormulario(p, ctx);
+}
+
+// ---------- nueva solicitud · paso 2: formulario ----------
+let seqCampo = 0;
+function crearControl(c){
+  const id = "c" + (++seqCampo);
+  const t = c.tipo;
+  const esNum = t === "NUMBER" || t === "INTERNAL_NUMBER";
+  const esMon = t === "CURRENCY" || t === "CALCULATED_CURRENCY";
+  const ayudas = [];
+  if (esMon) ayudas.push("Solo números, sin puntos.");
+  if (c.ayuda) ayudas.push(c.ayuda);
+  const idA = id + "-a";
+  const base = { id, name: id, "aria-required": c.obligatorio ? "true" : false, "aria-describedby": ayudas.length ? idA : false };
+  let ctl;
+  if (t === "TEXTAREA") ctl = h("textarea", base);
+  else if (t === "SELECT" || t === "BRAND_SELECT"){
+    const ops = t === "SELECT" ? (c.opciones || []) : (acc.marcas || []);
+    ctl = h("select", base, h("option", { value: "", text: "Elige una opción" }), ops.map(o => h("option", { value: o, text: o })));
+  } else if (esNum || esMon){
+    ctl = h("input", Object.assign({ type: "text", inputmode: "numeric", autocomplete: "off", maxlength: "12" }, base));
+    ctl.addEventListener("input", () => { const l = ctl.value.replace(/\D/g, ""); if (l !== ctl.value) ctl.value = l; });
+  } else if (t === "PHONE") ctl = h("input", Object.assign({ type: "tel", autocomplete: "tel" }, base));
+  else if (t === "EMAIL") ctl = h("input", Object.assign({ type: "email", autocomplete: "email" }, base));
+  else if (t === "DATE") ctl = h("input", Object.assign({ type: "date" }, base));
+  else if (t === "MODEL_SELECT") ctl = h("input", Object.assign({ type: "text", placeholder: "Marca y modelo", autocomplete: "off" }, base));
+  else ctl = h("input", Object.assign({ type: "text", autocomplete: "off" }, base));   // TEXT, VIN, INTERNAL_TEXT y cualquier otro
+  const lab = h("label", { for: id }, c.etiqueta, c.obligatorio ? h("span", { class: "req", text: " *", "aria-hidden": "true" }) : null);
+  const caja = esMon ? h("div", { class: "pref" }, h("span", { text: "$", "aria-hidden": "true" }), ctl) : ctl;
+  const nodo = h("div", null, lab, caja, ayudas.length ? h("p", { class: "ayuda", id: idA, text: ayudas.join(" ") }) : null);
+  return { c, nodo, ctl, get: () => String(ctl.value || "").trim() };
+}
+function abrirFormulario(p, ctx){
+  tokVista++;
+  tabActual = "nueva";
+  vistaLista(); marcarTab("nueva"); avisoErr(""); avisoOk("");
+  const v = $("#vista"); vaciar(v);
+  const volver = () => { setUrl({}, "replace"); mostrarTab("nueva"); };
+  v.appendChild(h("button", { class: "btn chico", type: "button", text: "← Elegir otro tipo", onclick: volver, style: "margin-bottom:12px" }));
+  const tarj = h("div", { class: "tarjeta" });
+  v.appendChild(tarj);
+  tarj.appendChild(h("h2", { id: "f-titulo", text: p.nombre, tabindex: "-1" }));
+  if (p.descripcion) tarj.appendChild(h("p", { class: "ayuda", text: p.descripcion }));
+  if (!acc.locales.length){
+    tarj.appendChild(h("div", { class: "msg err", role: "alert", text: "No tienes locales asignados para hacer esta solicitud. Avísale a Experiencia de Clientes." }));
+    return;
+  }
+  if (ctx.origen) tarj.appendChild(h("div", { class: "msg info", text: "Esta solicitud nace de una brecha de la Ruta de Experiencia." }));
+  if (p.aviso) tarj.appendChild(h("div", { class: "msg info", text: p.aviso }));
+  const plazo = textoPlazo(p.sla_dias, p.sla_corridos, p.sla_defecto);
+  if (plazo) tarj.appendChild(h("p", { class: "ayuda", text: plazo }));
+  if (p.monto_propuesta) tarj.appendChild(h("p", { class: "ayuda", text: "Si informas un monto, la solicitud sigue el camino con propuesta (14 días)." }));
+
+  const form = h("form", { novalidate: true, "aria-labelledby": "f-titulo" });
+  tarj.appendChild(form);
+
+  // Local
+  let getLocal, focoLocal;
+  const fijo = ctx.local || (acc.locales.length === 1 ? acc.locales[0] : "");
+  if (fijo){
+    const inp = h("input", { type: "text", id: "f-local-sel", readonly: true, value: fijo });
+    form.appendChild(h("div", null, h("label", { for: "f-local-sel", text: "Local" }), inp));
+    getLocal = () => fijo; focoLocal = inp;
+  } else {
+    const sel = h("select", { id: "f-local-sel", "aria-required": "true" }, h("option", { value: "", text: "Elige un local" }), acc.locales.map(l => h("option", { value: l, text: l })));
+    form.appendChild(h("div", null, h("label", { for: "f-local-sel" }, "Local", h("span", { class: "req", text: " *", "aria-hidden": "true" })), sel));
+    getLocal = () => sel.value; focoLocal = sel;
+  }
+
+  // Campos: los simples en orden; los repetibles juntos en un bloque de filas.
+  const campos = Array.isArray(p.campos) ? p.campos : [];
+  const simples = [];
+  let filasRep = [];
+  const repC = campos.filter(c => c.repetible === true);
+  const contFilas = h("div");
+  const btnAgregar = h("button", { class: "btn", type: "button", text: "Agregar otro" });
+  function renumerar(){
+    filasRep.forEach((f, i) => { f.tit.textContent = "Ítem " + (i + 1); f.quitar.hidden = filasRep.length <= 1; f.nodo.setAttribute("aria-label", "Ítem " + (i + 1)); f.quitar.setAttribute("aria-label", "Quitar ítem " + (i + 1)); });
+    btnAgregar.hidden = filasRep.length >= MAX_FILAS;
+  }
+  function agregarFila(){
+    if (filasRep.length >= MAX_FILAS) return;
+    const ctrls = repC.map(crearControl);
+    const tit = h("strong");
+    const quitar = h("button", { class: "btn chico", type: "button", text: "Quitar" });
+    const nodo = h("div", { class: "rep", role: "group" }, h("div", { class: "rep-cab" }, tit, quitar), ctrls.map(x => x.nodo));
+    const f = { ctrls, tit, quitar, nodo };
+    quitar.addEventListener("click", () => { filasRep = filasRep.filter(x => x !== f); nodo.remove(); renumerar(); btnAgregar.focus(); });
+    filasRep.push(f); contFilas.appendChild(nodo); renumerar();
+    return f;
+  }
+  btnAgregar.addEventListener("click", () => { const f = agregarFila(); if (f && f.ctrls[0]) f.ctrls[0].ctl.focus(); });
+  let bloqueHecho = false;
+  campos.forEach(c => {
+    if (c.repetible === true){
+      if (bloqueHecho) return;
+      bloqueHecho = true;
+      form.appendChild(h("div", { class: "grupo-resp" }, contFilas, btnAgregar));
+      agregarFila();
+      return;
+    }
+    const x = crearControl(c); simples.push(x); form.appendChild(x.nodo);
+  });
+
+  const sel = selectorArchivos({ etiqueta: "Adjuntos (opcional)" });
+  form.appendChild(sel.nodo);
+
+  const errForm = h("div", { class: "msg err", role: "alert", hidden: true });
+  const btnEnviar = h("button", { class: "btn pri", type: "submit", text: "Enviar solicitud" });
+  form.appendChild(errForm);
+  form.appendChild(h("div", { class: "botones" }, btnEnviar, h("button", { class: "btn", type: "button", text: "Cancelar", onclick: volver })));
+
+  function recolectar(){
+    const local = getLocal();
+    if (!local) return { error: "Elige un local.", foco: focoLocal };
+    const out = { local, campos: {}, filas: [] };
+    for (const x of simples){
+      const val = x.get();
+      if (x.c.obligatorio && !val) return { error: "Falta completar: " + x.c.etiqueta + ".", foco: x.ctl };
+      if (val) out.campos[x.c.clave] = val;
+    }
+    if (repC.length){
+      let lista = filasRep.map(f => f.ctrls);
+      const vacia = cs => cs.every(x => !x.get());
+      if (lista.length > 1) lista = lista.filter((cs, i) => !vacia(cs) || i === 0).filter((cs, i, a) => !vacia(cs) || a.length === 1);
+      for (let i = 0; i < lista.length; i++){
+        const o = {};
+        for (const x of lista[i]){
+          const val = x.get();
+          if (x.c.obligatorio && !val) return { error: "Falta completar" + (lista.length > 1 ? " en el ítem " + (i + 1) : "") + ": " + x.c.etiqueta + ".", foco: x.ctl };
+          if (val) o[x.c.clave] = val;
+        }
+        out.filas.push(o);
+      }
+    }
+    return out;
+  }
+  async function enviar(){
+    if (enviando) return;
+    setMsg(errForm, "");
+    const r = recolectar();
+    if (r.error){ setMsg(errForm, r.error); if (r.foco) r.foco.focus(); return; }
+    enviando = true;
+    await ocupado(btnEnviar, "Enviando…", async () => {
+      let id = null, existente = false;
+      try {
+        const pl = { proceso: p.codigo, local: r.local, campos: r.campos, filas: r.filas };
+        if (ctx.origen) pl.origen = ctx.origen;
+        const { data, error } = await D.sb.rpc("dito_sol_crear", { p: pl });
+        if (error) throw error;
+        id = data && data.id; existente = !!(data && data.existente);
+        if (!id) throw new Error("No se pudo crear la solicitud. Intenta de nuevo.");
+      } catch(e){
+        setMsg(errForm, errTexto(e, "No se pudo enviar la solicitud."));
+        enviando = false;
+        return;
+      }
+      if (existente){
+        enviando = false;
+        await abrirDetalle(id, { url: "replace", ok: "Ya existe una solicitud abierta para esta brecha." });
+        return;
+      }
+      let err = null;
+      const files = sel.archivos();
+      if (files.length){
+        let subidos = [];
+        try { subidos = await subirArchivos(id, files); }
+        catch(e){ subidos = e.subidos || []; err = "La solicitud quedó creada, pero un archivo no se pudo subir. Puedes adjuntarlo desde aquí."; }
+        if (subidos.length){
+          try {
+            const { error } = await D.sb.rpc("dito_sol_accion", { p_id: id, p_accion: "comentar", p: { adjuntos: subidos } });
+            if (error) throw error;
+          } catch(e){ err = err || "La solicitud quedó creada, pero los archivos no se pudieron adjuntar. Puedes adjuntarlos desde aquí."; }
+        }
+      }
+      enviando = false;
+      await abrirDetalle(id, { url: "replace", ok: "Solicitud creada. Tu número es " + id + ".", err });
+    });
+  }
+  form.addEventListener("submit", ev => { ev.preventDefault(); enviar(); });
+  arriba();
+  const t = $("#f-titulo"); if (t) t.focus();
+}
+
+// ---------- detalle ----------
+const ETAPAS = {
+  EXPERIENCIA: () => "Experiencia prepara la propuesta",
+  MARCA: p => "Gerencia de Marca revisa (vuelta " + (p && p.vuelta != null ? p.vuelta : 1) + ")",
+  ACUERDO: () => "Hay acuerdo con Gerencia de Marca",
+  GERENCIA_COMERCIAL: () => "En aprobación de Gerencia Comercial",
+  EJECUCION: () => "En ejecución"
+};
+const AYUDA_TOCA = {
+  APROBAR: "Revisa los datos y decide si la apruebas.",
+  REVISAR_PROPUESTA: "Revisa la propuesta y cuéntanos si estás de acuerdo.",
+  ENTREGAR_INFO: "Te pidieron más información para poder seguir.",
+  CONFIRMAR: "Confirma si lo que pediste quedó resuelto.",
+  TOMAR: "Toma esta solicitud para comenzar a gestionarla.",
+  GESTIONAR: "Esta solicitud está en tu gestión."
+};
+function btnVolverLista(){
+  return h("button", { class: "btn chico", type: "button", text: "← Volver a la lista", style: "margin-bottom:12px", onclick: () => { irLista(tabActual, "push"); } });
+}
+async function abrirDetalle(id, o){
+  o = o || {};
+  const tok = ++tokVista;
+  setUrl({ id }, o.url || "push");
+  vistaCompleta(); avisoErr(""); avisoOk("");
+  const v = $("#vista"); vaciar(v);
+  v.appendChild(h("p", { role: "status", text: "Cargando…" }));
+  arriba();
+  let d;
+  try {
+    const { data, error } = await D.sb.rpc("dito_sol_detalle", { p_id: id });
+    if (error) throw error;
+    if (!data || !data.solicitud) throw new Error("No encontramos esa solicitud o no tienes acceso.");
+    d = data;
+  } catch(e){
+    if (tok !== tokVista) return;
+    vaciar(v);
+    v.appendChild(h("div", { class: "msg err", role: "alert", text: errTexto(e, "No se pudo abrir la solicitud.") }));
+    v.appendChild(h("div", { style: "margin-top:14px" }, btnVolverLista()));
+    return;
+  }
+  if (tok !== tokVista) return;
+  renderDetalle(d);
+  if (o.ok) avisoOk(o.ok);
+  if (o.err) avisoErr(o.err);
+}
+function valorCampo(c, v){
+  const s = String(v == null ? "" : v);
+  if (c.tipo === "CURRENCY" || c.tipo === "CALCULATED_CURRENCY") return fmtMonto(s);
+  if (c.tipo === "DATE" && /^\d{4}-\d{2}-\d{2}$/.test(s)) return s.slice(8, 10) + "-" + s.slice(5, 7) + "-" + s.slice(0, 4);
+  return s;
+}
+function renderDetalle(d){
+  const S = d.solicitud, PR = d.proceso || {}, P = d.permisos || {};
+  const hist = Array.isArray(d.historial) ? d.historial : [];
+  const v = $("#vista"); vaciar(v);
+  const procAcc = acc.procesos.find(x => x.codigo === S.proceso);
+  v.appendChild(btnVolverLista());
+
+  // Encabezado
+  const meta = h("ul", { class: "meta" },
+    h("li", null, h("b", { text: "N° " }), S.id),
+    h("li", null, h("b", { text: "Local: " }), S.local),
+    S.solicitante ? h("li", null, "Pidió: " + S.solicitante) : null,
+    (S.responsable && !S.cerrada) ? h("li", null, "Lo tiene: " + S.responsable) : null,
+    S.creado ? h("li", null, "Creada el " + fmtDia(S.creado)) : null,
+    S.origen ? h("li", null, "Nace de la Ruta de Experiencia") : null);
+  const cab = h("div", { class: "tarjeta cab-sol" },
+    h("div", { class: "l1" }, chip(S.estado), S.reabierta ? h("span", { class: "tag ambar", text: "Reabierta" }) : null),
+    h("h2", { id: "d-titulo", tabindex: "-1", text: S.proceso_nombre }),
+    meta);
+  // Plazo
+  const lp = [];
+  if (S.sla_dias) lp.push(h("li", null, textoPlazo(S.sla_dias, S.sla_corridos, S.sla_defecto)));
+  if (S.pausa_desde) lp.push(h("li", null, "Plazo en pausa: " + (S.pausa_motivo || "esperando")));
+  else {
+    const ven = vencimiento(S);
+    if (ven){
+      const cerrada = S.cerrada != null || S.estado === "RESUELTA" || S.estado === "RECHAZADA";
+      const pasado = Date.now() > ven.getTime();
+      if (!cerrada && pasado) lp.push(h("li", null, h("span", { class: "tag rojo", text: "Fuera de plazo" })));
+      else if (!cerrada) lp.push(h("li", null, "Vence el " + fmtDia(ven)));
+    }
+  }
+  if (S.flujo === "PROPUESTA" && S.propuesta && ETAPAS[S.propuesta.etapa]) lp.push(h("li", null, h("b", { text: ETAPAS[S.propuesta.etapa](S.propuesta) })));
+  if (lp.length) meta.appendChild(h("li", null, h("ul", { class: "meta", style: "margin-top:6px" }, lp)));
+  v.appendChild(cab);
+
+  // Qué te toca
+  if (P.mi_accion){
+    v.appendChild(h("div", { class: "toca-caja", role: "status" },
+      h("strong", { text: "Qué te toca: " + (ACCIONES[P.mi_accion] || "") }),
+      AYUDA_TOCA[P.mi_accion] ? h("span", { text: AYUDA_TOCA[P.mi_accion] }) : null));
+  }
+
+  // Datos
+  const campos = Array.isArray(S.campos) ? S.campos : [];
+  const filasD = Array.isArray(S.filas) ? S.filas : [];
+  if (campos.length || filasD.length){
+    const tj = h("section", { class: "tarjeta", "aria-labelledby": "d-datos" }, h("h2", { id: "d-datos", text: "Datos de la solicitud" }));
+    if (campos.length){
+      const dl = h("dl", { class: "datos" });
+      campos.forEach(c => {
+        const tieneAp = c.aprobado != null && String(c.aprobado) !== "";
+        dl.appendChild(h("dt", { text: c.etiqueta || c.clave }));
+        dl.appendChild(h("dd", { text: tieneAp ? "Solicitado: " + valorCampo(c, c.valor) + "\nAprobado: " + valorCampo(c, c.aprobado) : valorCampo(c, c.valor) }));
+      });
+      tj.appendChild(dl);
+    }
+    if (filasD.length){
+      const etq = {};
+      ((procAcc && procAcc.campos) || []).filter(c => c.repetible === true).forEach(c => { etq[c.clave] = c.etiqueta; });
+      const ul = h("ul", { class: "filas-det" });
+      filasD.forEach(f => ul.appendChild(h("li", { text: Object.keys(f || {}).map(k => (etq[k] || k) + ": " + f[k]).join(" · ") })));
+      tj.appendChild(ul);
+    }
+    v.appendChild(tj);
+  }
+
+  // Acciones
+  const zonaPanel = h("div");
+  const errAcc = h("div", { class: "msg err", role: "alert", hidden: true });
+  const secAcc = h("section", { class: "tarjeta", "aria-labelledby": "d-acc" }, h("h2", { id: "d-acc", text: "Qué puedes hacer" }));
+  const botonera = h("div", { class: "botones" });
+  const items = [];
+  let hayFijo = false;
+
+  function mostrarErr(el, t){ setMsg(el, t); if (t) { try { el.scrollIntoView({ block: "nearest" }); } catch(e){} } }
+  async function ejecutar(accion, extra, files, btn, textoOcupado, errEl){
+    if (enviando) return;
+    enviando = true; mostrarErr(errEl, "");
+    const todos = Array.from(secAcc.querySelectorAll("button"));
+    todos.forEach(b => { b.disabled = true; });
+    const t = btn.textContent;
+    btn.textContent = textoOcupado || "Enviando…"; btn.setAttribute("aria-busy", "true");
+    let ok = false;
+    try {
+      let adj = [];
+      if (files && files.length) adj = await subirArchivos(S.id, files);
+      const p = Object.assign({}, extra || {});
+      if (adj.length) p.adjuntos = adj;
+      const { error } = await D.sb.rpc("dito_sol_accion", { p_id: S.id, p_accion: accion, p });
+      if (error) throw error;
+      ok = true;
+    } catch(e){
+      mostrarErr(errEl, errTexto(e, "No se pudo completar. Intenta de nuevo."));
+    } finally {
+      enviando = false;
+      if (!ok){ todos.forEach(b => { b.disabled = false; }); btn.textContent = t; btn.removeAttribute("aria-busy"); }
+    }
+    if (ok) await abrirDetalle(S.id, { url: "replace", ok: "Listo. La solicitud se actualizó." });
+  }
+  // cfg: {accion, titulo, comentario:"obl"|"opc", etiquetaCom, msgFalta, archivos:"obl"|"opc", boton, ajustes, confirmar, origen, fijo, vacioNo}
+  function abrirPanel(cfg, zona){
+    const errEl = cfg.errEl || errAcc;
+    vaciar(zona); mostrarErr(errEl, "");
+    const pid = "pn" + (++seqCampo);
+    const ta = cfg.comentario ? h("textarea", { id: pid + "-c", "aria-required": cfg.comentario === "obl" ? "true" : false }) : null;
+    const sel = cfg.archivos ? selectorArchivos({ etiqueta: cfg.archivos === "obl" ? "Fotos (obligatorio)" : "Adjuntos (opcional)", boton: cfg.archivos === "obl" ? "Agregar foto" : undefined }) : null;
+    const montos = [];
+    const bloqueMontos = cfg.ajustes ? cfg.ajustes.map((c, i) => {
+      const iid = pid + "-m" + i;
+      const inp = h("input", { type: "text", inputmode: "numeric", id: iid, autocomplete: "off", maxlength: "12", "aria-required": "true", "aria-describedby": iid + "-a" });
+      inp.value = /^\d{1,12}$/.test(String(c.valor)) ? String(c.valor) : "";
+      inp.addEventListener("input", () => { const l = inp.value.replace(/\D/g, ""); if (l !== inp.value) inp.value = l; });
+      montos.push({ c, inp });
+      return h("div", null,
+        h("label", { for: iid }, "Monto aprobado: " + (c.etiqueta || c.clave), h("span", { class: "req", text: " *", "aria-hidden": "true" })),
+        h("div", { class: "pref" }, h("span", { text: "$", "aria-hidden": "true" }), inp),
+        h("p", { class: "ayuda", id: iid + "-a", text: "Solicitado: " + fmtMonto(c.valor) + ". Solo números, sin puntos." }));
+    }) : null;
+    const boton = h("button", { class: "btn pri", type: "button", text: cfg.boton });
+    boton.addEventListener("click", async () => {
+      if (enviando) return;
+      const com = ta ? ta.value.trim() : "";
+      const files = sel ? sel.archivos() : [];
+      if (cfg.comentario === "obl" && !com){ mostrarErr(errEl, cfg.msgFalta || "Escribe un comentario."); ta.focus(); return; }
+      if (cfg.archivos === "obl" && !files.length){ mostrarErr(errEl, "Agrega al menos una foto para confirmar."); return; }
+      if (cfg.alMenosUno && !com && !files.length){ mostrarErr(errEl, "Escribe un comentario o adjunta un archivo."); if (ta) ta.focus(); return; }
+      const extra = {};
+      if (com) extra.comentario = com;
+      if (montos.length){
+        const aj = {}; let cambio = false;
+        for (const m of montos){
+          const val = m.inp.value.trim();
+          if (!/^\d{1,12}$/.test(val)){ mostrarErr(errEl, "El monto de «" + (m.c.etiqueta || m.c.clave) + "» debe ser un número, sin puntos."); m.inp.focus(); return; }
+          if (val !== String(m.c.valor)) cambio = true;
+          aj[m.c.clave] = val;
+        }
+        if (!cambio){ mostrarErr(errEl, "Cambia al menos un monto, o aprueba sin ajuste."); montos[0].inp.focus(); return; }
+        extra.ajustes = aj;
+      }
+      if (cfg.confirmar){
+        const si = await confirmar(cfg.confirmar.titulo, cfg.confirmar.texto, cfg.confirmar.ok);
+        if (!si) return;
+      }
+      await ejecutar(cfg.accion, extra, files, boton, "Enviando…", errEl);
+    });
+    const acciones = h("div", { class: "botones" }, boton,
+      cfg.fijo ? null : h("button", { class: "btn", type: "button", text: "Cancelar", onclick: () => { vaciar(zona); mostrarErr(errEl, ""); if (cfg.origen) cfg.origen.focus(); } }));
+    const panel = h("div", { class: "panel", role: "group", "aria-labelledby": pid + "-t" },
+      h("h3", { id: pid + "-t", text: cfg.titulo }),
+      bloqueMontos,
+      ta ? h("div", null, h("label", { for: pid + "-c" }, cfg.etiquetaCom || "Comentario", cfg.comentario === "obl" ? h("span", { class: "req", text: " *", "aria-hidden": "true" }) : h("span", { class: "ayuda", text: " (opcional)" })), ta) : null,
+      sel ? sel.nodo : null,
+      acciones);
+    zona.appendChild(panel);
+    if (!cfg.fijo){
+      const foco = montos.length ? montos[0].inp : ta;
+      if (foco) foco.focus();
+      try { panel.scrollIntoView({ block: "nearest" }); } catch(e){}
+    }
+  }
+  function directa(texto, accion, cls){
+    items.push({ texto, cls, fn: async b => { await ejecutar(accion, {}, [], b, "Enviando…", errAcc); } });
+  }
+  function conPanel(texto, cfg, cls){
+    items.push({ texto, cls, fn: b => abrirPanel(Object.assign({ origen: b, titulo: texto, archivos: "opc" }, cfg), zonaPanel) });
+  }
+  const pedirInfo = () => conPanel("Pedir información", { accion: "pedir_info", comentario: "obl", etiquetaCom: "¿Qué información falta?", msgFalta: "Escribe qué información falta.", boton: "Enviar pedido" });
+  const est = S.estado;
+  const etapa = S.propuesta && S.propuesta.etapa;
+  const esProp = S.flujo === "PROPUESTA";
+
+  if (P.aprobar && est === "PENDIENTE_APROBACION" && S.contexto !== "PROPUESTA_MARCA"){
+    directa("Aprobar", "aprobar", "pri");
+    const montos = campos.filter(c => c.tipo === "CURRENCY" && c.valor != null && String(c.valor) !== "");
+    if (PR.permite_ajuste && montos.length)
+      conPanel("Aprobar con ajuste", { accion: "aprobar", ajustes: montos, comentario: "obl", etiquetaCom: "Explica el ajuste", msgFalta: "Explica el ajuste en el comentario.", boton: "Aprobar con ajuste" });
+    pedirInfo();
+    conPanel("Rechazar", { accion: "rechazar", comentario: "obl", etiquetaCom: "Motivo del rechazo", msgFalta: "Escribe el motivo del rechazo.", boton: "Rechazar solicitud",
+      confirmar: { titulo: "¿Rechazar esta solicitud?", texto: "Se cerrará y no podrá seguir avanzando.", ok: "Sí, rechazar" } }, "rojo");
+  } else if (P.aprobar && S.contexto === "PROPUESTA_MARCA"){
+    conPanel("Estoy de acuerdo", { accion: "marca_acuerdo", comentario: "opc", etiquetaCom: "Comentario", boton: "Estoy de acuerdo" }, "pri");
+    conPanel("Pedir cambios", { accion: "marca_cambios", comentario: "obl", etiquetaCom: "¿Qué cambios pides?", msgFalta: "Escribe qué cambios pides.", boton: "Pedir cambios" });
+  }
+  if (P.gestionar && est === "RECIBIDA"){
+    directa("Tomar y comenzar", "tomar", "pri");
+    pedirInfo();
+  }
+  if (P.gestionar && est === "EN_GESTION"){
+    if (esProp && etapa !== "EJECUCION"){
+      conPanel(etapa === "ACUERDO" ? "Ajustar propuesta" : "Enviar propuesta a Gerencia de Marca",
+        { accion: "enviar_propuesta", comentario: "opc", etiquetaCom: "Comentario sobre la propuesta", boton: "Enviar propuesta" }, "pri");
+      if (etapa === "ACUERDO") directa("Enviar a Gerencia Comercial", "enviar_comercial", "pri");
+    }
+    if (PR.espera_aprobacion) directa(S.en_espera ? "Reanudar gestión" : "En espera de aprobación", "espera");
+    if (!esProp && !PR.espera_aprobacion) directa("Solicitar aprobación", "pedir_presupuesto");
+    if (!esProp || etapa === "EJECUCION")
+      conPanel("Marcar como resuelta", { accion: "resolver", comentario: "opc", etiquetaCom: "Comentario", boton: "Marcar como resuelta" }, "pri");
+    pedirInfo();
+  }
+  if (est === "INFORMACION_REQUERIDA" && P.solicitante){
+    abrirPanel({ accion: "entregar_info", titulo: "Entregar información", comentario: "obl", etiquetaCom: "Información que te pidieron", msgFalta: "Escribe la información que te pidieron.", archivos: "opc", boton: "Enviar información", fijo: true }, zonaPanel);
+    hayFijo = true;
+  }
+  if (est === "RESUELTA_POR_CONFIRMAR" && P.confirmar){
+    const txt = PR.cierre === "INSTALADA" ? "Instalada" : PR.cierre === "FOTO" ? "Confirmar con foto" : "Sí, quedó resuelto";
+    conPanel(txt, { accion: "confirmar", comentario: "opc", etiquetaCom: "Comentario", archivos: PR.cierre === "FOTO" ? "obl" : "opc", boton: txt,
+      confirmar: { titulo: "¿Cerrar la solicitud?", texto: "Al confirmar, la solicitud queda cerrada.", ok: "Sí, cerrar" } }, "pri");
+    conPanel("No quedó resuelto", { accion: "no_resuelto", comentario: "obl", etiquetaCom: "¿Qué falta por resolver?", msgFalta: "Cuéntanos qué falta por resolver.", boton: "Enviar" });
+  }
+  if (items.length || hayFijo){
+    items.forEach(it => {
+      const el = h("button", { class: "btn" + (it.cls ? " " + it.cls : ""), type: "button", text: it.texto });
+      el.addEventListener("click", () => it.fn(el));
+      botonera.appendChild(el);
+    });
+    if (items.length) secAcc.appendChild(botonera);
+    secAcc.appendChild(errAcc); secAcc.appendChild(zonaPanel);
+    v.appendChild(secAcc);
+  }
+  // Comentar
+  if (P.comentar){
+    const zonaCom = h("div");
+    const errCom = h("div", { class: "msg err", role: "alert", hidden: true });
+    const secCom = h("section", { class: "tarjeta" }, zonaCom, errCom);
+    v.appendChild(secCom);
+    abrirPanel({ errEl: errCom, accion: "comentar", titulo: "Agregar comentario o archivo", comentario: "opc", etiquetaCom: "Comentario", archivos: "opc", boton: "Enviar", fijo: true, alMenosUno: true }, zonaCom);
+  }
+
+  // Historial
+  const errHist = h("div", { class: "msg err", role: "alert", hidden: true });
+  const linea = h("ol", { class: "linea" });
+  hist.slice().reverse().forEach(x => {
+    const adjs = Array.isArray(x.adjuntos) ? x.adjuntos : [];
+    linea.appendChild(h("li", null,
+      h("div", { class: "cuando", text: fmtFechaHora(x.ts) }),
+      h("div", { class: "qt", text: x.titulo }),
+      x.detalle ? h("div", { class: "det", text: x.detalle }) : null,
+      x.autor ? h("div", { class: "quien", text: x.autor }) : null,
+      adjs.length ? h("div", { class: "adjs" }, adjs.map(a => {
+        const b = h("button", { class: "btn chico", type: "button", text: "Ver " + (a.nombre || "archivo") });
+        b.addEventListener("click", () => { setMsg(errHist, ""); verArchivo(a, b, t => setMsg(errHist, t)); });
+        return b;
+      })) : null));
+  });
+  v.appendChild(h("section", { class: "tarjeta", "aria-labelledby": "d-hist" },
+    h("h2", { id: "d-hist", text: "Historial" }),
+    hist.length ? linea : h("p", { class: "ayuda", text: "Todavía no hay movimientos." }),
+    errHist));
+  arriba();
+  const t = $("#d-titulo"); if (t) t.focus();
+}
+
+// ---------- responsables (solo administración) ----------
+const GRUPOS_RESP = [["GESTOR", "Gestiona"], ["APROBADOR", "Aprueba"], ["OBSERVADOR", "Solo mira"]];
+let respProcSel = "";
+async function renderResponsables(){
+  const tok = tokVista;
+  const v = $("#vista"); vaciar(v);
+  v.appendChild(h("p", { role: "status", text: "Cargando…" }));
+  const [rp, rc, ru] = await Promise.all([
+    D.sb.from("dito_sol_procesos").select("codigo,nombre,familia,disponibilidad,orden").order("orden", { ascending: true }),
+    D.sb.from("dito_cargos").select("codigo,nombre").order("nombre", { ascending: true }),
+    D.sb.from("dito_usuarios").select("id,nombre,cargo,activo").eq("activo", true).order("nombre", { ascending: true })
+  ]);
+  if (tok !== tokVista) return;
+  vaciar(v);
+  const e0 = rp.error || rc.error || ru.error;
+  if (e0){ v.appendChild(h("div", { class: "msg err", role: "alert", text: errTexto(e0, "No se pudo cargar la lista de responsables.") })); return; }
+  const procesos = rp.data || [], cargos = rc.data || [], usuarios = ru.data || [];
+  const nCargo = {}; cargos.forEach(c => { nCargo[c.codigo] = c.nombre; });
+  const nUsu = {}; usuarios.forEach(u => { nUsu[u.id] = u; });
+
+  v.appendChild(h("div", { class: "msg info", text: "Los cambios aplican a las solicitudes nuevas y a quién puede gestionar las abiertas." }));
+  const selProc = h("select", { id: "r-proc" }, h("option", { value: "", text: "Elige un tipo de solicitud" }),
+    FAMILIAS.map(f => {
+      const ps = procesos.filter(p => familiaDe(p) === f[0]);
+      return ps.length ? h("optgroup", { label: f[1] }, ps.map(p => h("option", { value: p.codigo, text: p.nombre }))) : null;
+    }));
+  v.appendChild(h("div", null, h("label", { for: "r-proc", text: "Tipo de solicitud" }), selProc));
+  const det = h("div", { "aria-live": "polite" });
+  v.appendChild(det);
+  if (respProcSel && procesos.some(p => p.codigo === respProcSel)) selProc.value = respProcSel;
+  let tokDet = 0;
+
+  async function cargarDet(){
+    const codigo = selProc.value; respProcSel = codigo;
+    const t = ++tokDet;
+    vaciar(det);
+    if (!codigo) return;
+    det.appendChild(h("p", { role: "status", text: "Cargando…" }));
+    const { data, error } = await D.sb.from("dito_sol_asignaciones")
+      .select("id,proceso,tipo,cargo,usuario_id,condicion,etiqueta,principal,activo").eq("proceso", codigo).eq("activo", true)
+      .order("principal", { ascending: false });
+    if (t !== tokDet || tok !== tokVista) return;
+    vaciar(det);
+    if (error){ det.appendChild(h("div", { class: "msg err", role: "alert", text: errTexto(error, "No se pudo cargar las asignaciones.") })); return; }
+    const lista = data || [];
+    const errQ = h("div", { class: "msg err", role: "alert", hidden: true });
+    GRUPOS_RESP.forEach(g => {
+      const items = lista.filter(a => a.tipo === g[0]);
+      const ul = h("ul", { class: "asig" });
+      items.forEach(a => {
+        const u = a.usuario_id ? nUsu[a.usuario_id] : null;
+        const nombre = a.cargo ? (nCargo[a.cargo] || a.cargo) : (u ? u.nombre + (u.cargo && nCargo[u.cargo] ? " · " + nCargo[u.cargo] : "") : "Persona");
+        const b = h("button", { class: "btn chico", type: "button", text: "Quitar", "aria-label": "Quitar a " + nombre + " de «" + g[1] + "»" });
+        b.addEventListener("click", async () => {
+          setMsg(errQ, "");
+          const si = await confirmar("¿Quitar esta asignación?", nombre + " dejará de estar en «" + g[1] + "» para este tipo de solicitud.", "Sí, quitar");
+          if (!si) return;
+          await ocupado(b, "Quitando…", async () => {
+            const { data: del, error: e1 } = await D.sb.from("dito_sol_asignaciones").delete().eq("id", a.id).select("id");
+            if (e1){ setMsg(errQ, errTexto(e1, "No se pudo quitar.")); return; }
+            if (!del || !del.length){ setMsg(errQ, "No se pudo quitar. Recarga la página e intenta de nuevo."); return; }
+            avisoOk("Listo. Se quitó la asignación.");
+            await cargarDet();
+          });
+        });
+        ul.appendChild(h("li", null,
+          h("div", { class: "quien" }, h("strong", { text: nombre }),
+            a.etiqueta ? h("span", { class: "peq", style: "display:block;color:var(--texto2);font-size:.85rem", text: "Se muestra como: " + a.etiqueta }) : null),
+          a.principal ? h("span", { class: "tag", text: "Principal" }) : null, b));
+      });
+      det.appendChild(h("section", { class: "grupo-resp", "aria-label": g[1] }, h("h3", { text: g[1] }),
+        items.length ? ul : h("p", { class: "ayuda", text: "Nadie asignado." })));
+    });
+    det.appendChild(errQ);
+
+    // Agregar
+    const err = h("div", { class: "msg err", role: "alert", hidden: true });
+    const sTipo = h("select", { id: "r-tipo" }, GRUPOS_RESP.map(g => h("option", { value: g[0], text: g[1] })));
+    const rCargo = h("input", { type: "radio", name: "r-modo", id: "r-m-cargo", value: "cargo", checked: true });
+    const rPers = h("input", { type: "radio", name: "r-modo", id: "r-m-pers", value: "persona" });
+    const sCargo = h("select", { id: "r-cargo" }, h("option", { value: "", text: "Elige un cargo" }), cargos.map(c => h("option", { value: c.codigo, text: c.nombre })));
+    const sPers = h("select", { id: "r-pers" }, h("option", { value: "", text: "Elige una persona" }),
+      usuarios.map(u => h("option", { value: u.id, text: u.nombre + (u.cargo && nCargo[u.cargo] ? " · " + nCargo[u.cargo] : "") })));
+    const bCargo = h("div", null, h("label", { for: "r-cargo", text: "Cargo" }), sCargo);
+    const bPers = h("div", { hidden: true }, h("label", { for: "r-pers", text: "Persona" }), sPers);
+    const eti = h("input", { type: "text", id: "r-eti", autocomplete: "off", placeholder: "Por ejemplo: Equipo de Marketing" });
+    function modo(){ const p = rPers.checked; bCargo.hidden = p; bPers.hidden = !p; }
+    rCargo.addEventListener("change", modo); rPers.addEventListener("change", modo);
+    const bAgregar = h("button", { class: "btn pri", type: "button", text: "Agregar" });
+    bAgregar.addEventListener("click", async () => {
+      setMsg(err, "");
+      const porPers = rPers.checked;
+      const val = porPers ? sPers.value : sCargo.value;
+      if (!val){ setMsg(err, porPers ? "Elige una persona." : "Elige un cargo."); (porPers ? sPers : sCargo).focus(); return; }
+      const fila = { proceso: codigo, tipo: sTipo.value, etiqueta: eti.value.trim() };
+      if (porPers) fila.usuario_id = val; else fila.cargo = val;
+      await ocupado(bAgregar, "Agregando…", async () => {
+        const { error: e2 } = await D.sb.from("dito_sol_asignaciones").insert(fila);
+        if (e2){
+          const dup = e2.code === "23505" || /duplicate|unique/i.test(e2.message || "");
+          setMsg(err, dup ? "Ya está asignado." : errTexto(e2, "No se pudo agregar."));
+          return;
+        }
+        avisoOk("Listo. Se agregó la asignación.");
+        await cargarDet();
+      });
+    });
+    det.appendChild(h("fieldset", null, h("legend", { text: "Agregar" }),
+      h("div", null, h("label", { for: "r-tipo", text: "Qué hará" }), sTipo),
+      h("fieldset", { style: "margin-top:12px" }, h("legend", { text: "¿A quién?" }),
+        h("label", { class: "chk", for: "r-m-cargo" }, rCargo, "Por cargo"),
+        h("label", { class: "chk", for: "r-m-pers" }, rPers, "Por persona")),
+      bCargo, bPers,
+      h("div", null, h("label", { for: "r-eti" }, "Etiqueta ", h("span", { class: "ayuda", text: "(opcional)" })), eti),
+      err,
+      h("div", { class: "botones" }, bAgregar)));
+  }
+  selProc.addEventListener("change", () => { avisoOk(""); cargarDet(); });
+  cargarDet();
+}
+
+// ---------- arranque ----------
+$("#b-salir").addEventListener("click", () => { if (D) D.salir(); });
+window.addEventListener("popstate", () => { if (acc) enrutar(); });
+$("#tabs").addEventListener("keydown", e => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const bs = Array.from($("#tabs").querySelectorAll("[role=tab]"));
+  const i = bs.indexOf(document.activeElement);
+  if (i < 0) return;
+  const n = bs[(i + (e.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length];
+  n.focus(); n.click(); e.preventDefault();
+});
+function bloquear(texto){
+  $("#cargando").hidden = true; $("#app").hidden = true;
+  $("#bloqueo-txt").textContent = texto;
+  $("#bloqueo").hidden = false;
+}
+(async function(){
+  try {
+    if (!D) throw new Error("No se pudo cargar la sesión. Recarga la página.");
+    await D.exigirSesion();
+    await D.miPerfil();   // enlaza la cuenta; el resultado no se usa
+    const { data, error } = await D.sb.rpc("dito_sol_mi_acceso");
+    if (error || !data){
+      const m = error && error.message ? String(error.message) : "";
+      bloquear(/failed to fetch|networkerror|load failed|network request/i.test(m) ? errTexto(error) : "Solicitudes aún no está activo. Avísale a Experiencia de Clientes.");
+      return;
+    }
+    if (!data.ficha && !data.admin){
+      bloquear("Tu cuenta aún no tiene un rol asignado. Pide a Experiencia de Clientes que te agregue.");
+      return;
+    }
+    acc = Object.assign({}, data, {
+      ficha: data.ficha === true, admin: data.admin === true, bandeja: data.bandeja === true,
+      procesos: Array.isArray(data.procesos) ? data.procesos : [],
+      locales: Array.isArray(data.locales) ? data.locales : [],
+      marcas: Array.isArray(data.marcas) ? data.marcas : []
+    });
+    $("#cargando").hidden = true; $("#app").hidden = false;
+    await enrutar();
+  } catch(e){
+    bloquear(errTexto(e, "No se pudo abrir la pantalla."));
+  }
+})();
+})();
+</script>
+</body>
+</html>

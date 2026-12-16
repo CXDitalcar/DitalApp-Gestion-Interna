@@ -120,7 +120,8 @@ footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16
       <section class="grupo" id="g-showroom" hidden>
         <h3 class="sec">Procesos Showroom</h3>
         <div class="grid">
-          <a class="card" href="ruta/"><strong>Ruta de Experiencia</strong><span>Revisión semanal del local, auditoría y resultados por sucursal.</span></a>
+          <a class="card" id="c-ruta" href="ruta/" hidden><strong>Ruta de Experiencia</strong><span>Revisión semanal del local, auditoría y resultados por sucursal.</span></a>
+          <a class="card" id="c-solicitudes" href="solicitudes/" hidden><strong>Solicitudes</strong><span>Pide credenciales, materiales, señaléticas y mejoras del local, y sigue su avance.</span></a>
         </div>
       </section>
       <section class="grupo" id="g-admin" hidden>
@@ -192,7 +193,10 @@ footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16
     ocultar($("#c-devoluciones"), !(enArea(["ADMINISTRACION", "COMERCIAL"]) || tieneDev));
     let verRuta = false;
     try { const { data } = await D.sb.rpc("dito_ruta_mi_acceso"); verRuta = !!(data && data.locales && data.locales.length); } catch(e){}
-    document.querySelectorAll("#procesos .grupo").forEach(g => { if (g.id === "g-admin") return; g.hidden = g.id === "g-showroom" ? !verRuta : !g.querySelector(".card:not([hidden])"); });
+    let verSol = false;
+    try { const { data } = await D.sb.rpc("dito_sol_mi_acceso"); verSol = !!(data && (data.ficha || data.admin)); } catch(e){}
+    ocultar($("#c-ruta"), !verRuta); ocultar($("#c-solicitudes"), !verSol);
+    document.querySelectorAll("#procesos .grupo").forEach(g => { if (g.id === "g-admin") return; g.hidden = !g.querySelector(".card:not([hidden])"); });
   }
 
   let recuperando = false;

@@ -134,6 +134,7 @@ input:disabled,select:disabled,textarea:disabled{background:var(--suave);color:v
 .punto fieldset.faltan{margin-top:14px}
 .faltan .checks label.chk,.brecha label.chk{min-height:44px}
 .evid,.brecha{margin-top:14px;border-top:1px dashed var(--borde);padding-top:12px}
+.sol-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .evid-tit{margin:0 0 6px;font-size:.92rem}
 .evid-tit span{color:var(--texto2)}
 .archivos{list-style:none;margin:8px 0 0;padding:0}
@@ -296,6 +297,7 @@ const MODOS = { RUTA: "Ruta", AUDITORIA: "Auditoría" };
 const COLS_REV = "id,modo,local,estado,autor_id,autor_email,autor_nombre,autor_cargo,respuestas,ajustes,pendientes,comentario,cumple,no_cumple,solicitado,creado,actualizado,finalizada";
 
 let acceso = null, miId = null, puntos = [];
+const solPermitidas = new Set();   // códigos de solicitud que puedo crear desde una brecha
 let config = { activa: false, desde: null };
 let rev = null;                 // revisión abierta en la pestaña 1
 let sucio = false, ver = 0;     // cambios sin guardar en el servidor
@@ -694,7 +696,17 @@ function bloqueBrecha(p, a, ro){
     box.appendChild(h("div", { class: "plan" },
       campo("owner", "Responsable", owner), campo("fecha", "Fecha compromiso", fecha), campo("nota", "Plan / compromiso", nota, true)));
   }
-  if (!ro) box.appendChild(h("p", { class: "ayuda", text: "Pronto podrás crear la solicitud desde aquí." }));
+  // Crear la solicitud relacionada (se abre en otra pestaña; la revisión no se pierde).
+  const rel = (Array.isArray(p.procesos) ? p.procesos : []).filter(x => x && solPermitidas.has(x.code));
+  if (rel.length && rev && rev.local){
+    box.appendChild(h("p", { class: "ayuda", text: "¿Necesitas apoyo de otra área? Crea la solicitud:" }));
+    box.appendChild(h("div", { class: "sol-links" }, rel.map(x => {
+      const u = new URL("../solicitudes/", location.href);
+      u.searchParams.set("nuevo", x.code); u.searchParams.set("local", rev.local);
+      u.searchParams.set("ruta", rev.id); u.searchParams.set("punto", p.id);
+      return h("a", { class: "btn sec", href: u.pathname + u.search, target: "_blank", rel: "noopener", text: "Solicitar: " + (x.label || x.code) });
+    })));
+  }
   return box;
 }
 
@@ -1094,12 +1106,17 @@ window.addEventListener("online", () => { if (rev) autoGuardar(); });
     acceso = { locales: ac.locales, auditar: ac.auditar === true, admin: ac.admin === true };
 
     const pr = await D.sb.from("dito_ruta_puntos")
-      .select("id,seccion,pregunta,estados,detalle_etiqueta,detalle_obligatorio,evidencia,faltantes,orden")
+      .select("id,seccion,pregunta,estados,detalle_etiqueta,detalle_obligatorio,evidencia,faltantes,procesos,orden")
       .eq("activo", true).order("orden", { ascending: true });
     $("#app").hidden = false;
     if (pr.error) avisoErr("No se pudieron cargar los puntos de la Ruta. " + errTexto(pr.error, "Recarga la página."));
     puntos = (pr.data || []).map(p => Object.assign({}, p, { estados: p.estados || [], detalle_obligatorio: p.detalle_obligatorio || [], faltantes: p.faltantes || [] }));
     cargarConfig();
+    // Tipos de solicitud que esta persona puede crear desde una brecha (si Solicitudes ya está activo).
+    try {
+      const { data: so } = await D.sb.rpc("dito_sol_mi_acceso");
+      (so && so.procesos || []).forEach(x => { if (x.disponibilidad === "ACTIVO" && x.desde_brecha) solPermitidas.add(x.codigo); });
+    } catch(e){}
 
     // 1) ?id=...  2) borrador guardado en este dispositivo  3) revisión nueva
     const idUrl = new URL(location.href).searchParams.get("id");
