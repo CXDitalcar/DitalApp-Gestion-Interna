@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ruta de Experiencia · DitalApp</title>
+<link rel="icon" href="../isotipo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#9D202F;--negro:#1E1E1E;--burdeos:#28090A;--crema:#FFFEF1;--arena:#CAC59D;--tierra:#B7997B;--borde:#D9D3B0;--suave:#F8F5E0;--texto2:#5C564A}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--crema);color:var(--negro);font:400 15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Montserrat,Inter,system-ui,sans-serif;font-weight:600;line-height:1.25}
+a{color:inherit}
+.top{background:var(--burdeos);color:var(--crema)}
+.top-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.marca{display:flex;align-items:center;gap:14px;min-width:0}
+.marca img{height:26px;display:block}
+.marca span{font:600 .95rem Montserrat,sans-serif;padding-left:14px;border-left:1px solid rgba(255,254,241,.35);white-space:nowrap}
+.top-acc{display:flex;align-items:center;gap:8px}
+.top .btn{border-color:rgba(255,254,241,.45);color:var(--crema);min-height:36px;padding:0 14px;display:inline-flex;align-items:center;text-decoration:none}
+.top .btn:hover{border-color:var(--crema);background:rgba(255,254,241,.08)}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--tierra);background:transparent;color:var(--negro);font:600 .95rem Inter,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--rojo)}
+.btn.pri{background:var(--rojo);border-color:var(--rojo);color:var(--crema)}
+.btn.pri:hover{background:#85192a}
+.btn.chico{min-height:38px;padding:0 12px;font-size:.88rem}
+.btn:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:30px 20px 56px}
+h1{font-size:1.7rem;margin:0 0 4px}
+.sub{color:var(--texto2);margin:0 0 18px}
+label{display:block;font-size:.88rem;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=search],select,textarea{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--tierra);background:#fff;color:var(--negro);padding:0 13px;font:inherit}
+textarea{padding:10px 13px;min-height:150px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+input[readonly]{background:var(--suave);color:var(--texto2)}
+label.chk{display:flex;align-items:center;gap:9px;font-weight:400;font-size:.92rem;margin:0;min-height:36px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--rojo)}
+fieldset{border:1px solid var(--borde);border-radius:12px;margin:16px 0 0;padding:6px 14px 12px;min-width:0}
+legend{font-size:.88rem;font-weight:600;padding:0 6px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px}
+.ayuda{color:var(--texto2);font-size:.85rem;margin:4px 0 0}
+.msg{margin-top:14px;font-size:.92rem;border-radius:10px;padding:10px 12px}
+.msg.err{background:#fbe9e9;border:1px solid var(--rojo);color:#6d1520}
+.msg.ok{background:#eaf4ec;border:1px solid #2E7D4F;color:#1d5133}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--borde);margin:18px 0}
+.tab{min-height:44px;padding:0 16px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;font:600 .95rem Montserrat,Inter,sans-serif;color:var(--texto2);cursor:pointer}
+.tab[aria-selected=true]{background:#fff;border-color:var(--borde);color:var(--rojo);box-shadow:inset 0 3px 0 var(--rojo)}
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.barra .buscar{flex:1 1 240px;min-width:0}
+.barra .buscar input{margin:0}
+.filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filtros button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--tierra);background:#fff;font:500 .88rem Inter,sans-serif;cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--burdeos);border-color:var(--burdeos);color:var(--crema)}
+.cuenta{color:var(--texto2);font-size:.85rem;margin:0 0 10px}
+.tabla{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--borde);border-radius:14px;overflow:hidden}
+.tabla th{background:var(--suave);text-align:left;font:600 .82rem Inter,sans-serif;color:var(--texto2);padding:10px 12px;border-bottom:1px solid var(--borde)}
+.tabla td{padding:10px 12px;border-bottom:1px solid var(--borde);vertical-align:top}
+.tabla tbody tr:last-child td{border-bottom:0}
+.tabla td.c,.tabla th.c{text-align:center}
+.acciones{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;border-radius:999px;padding:1px 10px;border:1px solid var(--borde);background:var(--suave);color:var(--texto2)}
+.tag.rojo{background:#fbe9e9;border-color:var(--rojo);color:#6d1520}
+.tag.ok{background:#eaf4ec;border-color:#2E7D4F;color:#1d5133}
+.peq{display:block;color:var(--texto2);font-size:.82rem}
+.vacio{background:#fff;border:1px dashed var(--borde);border-radius:14px;padding:22px;text-align:center;color:var(--texto2)}
+.estado{font-size:.85rem;color:#1d5133}
+dialog{border:1px solid var(--borde);border-radius:16px;background:var(--crema);color:var(--negro);padding:0;width:calc(100% - 24px);max-width:680px;max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(40,9,10,.55)}
+.dlg{padding:22px 22px 20px}
+.dlg h2{margin:0 0 4px;font-size:1.25rem}
+.fila{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:20px}
+.lista{margin:8px 0 0;padding-left:20px}
+.lista li{margin:2px 0}
+.prev{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px 14px;margin-top:14px}
+.prev h3{margin:0 0 6px;font-size:1rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16px 20px;font:600 .9rem Montserrat,sans-serif}
+[hidden]{display:none!important}
+@media (max-width:760px){
+  .tabla,.tabla tbody,.tabla tr,.tabla td{display:block;width:100%}
+  .tabla{background:transparent;border:0;border-radius:0;overflow:visible}
+  .tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tabla tr{background:#fff;border:1px solid var(--borde);border-radius:14px;margin-bottom:12px;padding:8px 14px}
+  .tabla td,.tabla td.c{padding:6px 0;border:0;display:flex;gap:10px;align-items:flex-start;text-align:left}
+  .tabla td::before{content:attr(data-label);flex:0 0 92px;font-weight:600;font-size:.82rem;color:var(--texto2);padding-top:2px}
+  .tabla td .v{min-width:0;flex:1}
+}
+@media (max-width:620px){.marca span{display:none}h1{font-size:1.4rem}main{padding:22px 14px 44px}.dlg{padding:18px 16px 16px}.tab{padding:0 11px;font-size:.88rem}}
+
+/* ---------- Ruta de Experiencia ---------- */
+input[type=date]{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--tierra);background:#fff;color:var(--negro);padding:0 13px;font:inherit}
+input:disabled,select:disabled,textarea:disabled{background:var(--suave);color:var(--negro);opacity:1;cursor:not-allowed}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 16px 16px;margin-bottom:14px}
+.tarjeta h2{margin:0 0 4px;font-size:1.1rem}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.dos>div{min-width:0}
+.franja{background:var(--suave);border:1px solid var(--tierra);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-weight:600;font-size:.92rem}
+.resumen{position:sticky;top:0;z-index:4;background:var(--crema);padding:8px 0 6px;margin-bottom:10px;border-bottom:1px solid var(--borde)}
+.pb{height:12px;border-radius:999px;background:#E9E4C7;overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:var(--rojo);border-radius:999px;transition:width .25s}
+.res-txt{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:.85rem;margin-top:5px;color:var(--texto2)}
+#autoguardado.ok{color:#1d5133}
+#autoguardado.err{color:#6d1520;font-weight:600}
+.seccion{margin-bottom:22px}
+.sec-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px}
+.sec-cab h2{margin:0;font-size:1.15rem}
+.cnt{font-size:.85rem;color:var(--texto2);white-space:nowrap}
+.punto{background:#fff;border:1px solid var(--borde);border-left:5px solid var(--borde);border-radius:14px;padding:14px 16px 16px;margin-bottom:12px}
+.punto.e-cumple{border-left-color:#2E7D4F}
+.punto.e-no_cumple{border-left-color:var(--rojo)}
+.punto.e-solicitado{border-left-color:#D99A1E}
+.punto-tit{display:flex;gap:10px;align-items:flex-start}
+.punto-tit h3{margin:0;font:500 .98rem/1.45 Inter,system-ui,sans-serif}
+.cod{flex:none;font:600 .72rem Inter,sans-serif;background:var(--suave);border:1px solid var(--borde);color:var(--texto2);border-radius:999px;padding:2px 9px;margin-top:2px}
+.punto fieldset.estados{border:0;padding:0;margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.est{position:relative;flex:1 1 92px;min-width:0;margin:0;font-size:.95rem;font-weight:600}
+.est input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.est span{display:flex;align-items:center;justify-content:center;min-height:54px;padding:0 6px;border:2px solid;border-radius:12px;background:#fff;text-align:center}
+.est input:focus-visible+span{outline:3px solid var(--negro);outline-offset:2px}
+.est input:disabled{cursor:default}
+.est input:disabled+span{opacity:.75}
+.est.e-cumple span{border-color:#2E7D4F;color:#1d5133}
+.est.e-cumple input:checked+span{background:#2E7D4F;color:#fff}
+.est.e-no_cumple span{border-color:var(--rojo);color:#6d1520}
+.est.e-no_cumple input:checked+span{background:var(--rojo);color:var(--crema)}
+.est.e-solicitado span{border-color:#B7791F;color:#7a4f0a}
+.est.e-solicitado input:checked+span{background:#E8A317;border-color:#B7791F;color:var(--negro)}
+.punto textarea{font-family:inherit;font-size:.92rem;min-height:92px}
+.punto .campo{margin-top:4px}
+.punto fieldset.faltan{margin-top:14px}
+.faltan .checks label.chk,.brecha label.chk{min-height:44px}
+.evid,.brecha{margin-top:14px;border-top:1px dashed var(--borde);padding-top:12px}
+.evid-tit{margin:0 0 6px;font-size:.92rem}
+.evid-tit span{color:var(--texto2)}
+.archivos{list-style:none;margin:8px 0 0;padding:0}
+.archivos li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--borde)}
+.archivos li:last-child{border-bottom:0}
+.archivos .nom{flex:1 1 140px;min-width:0}
+.plan{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-top:6px}
+.plan .ancho{grid-column:1/-1}
+.plan>div{min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.kpi{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 16px;min-width:0}
+.kpi h3{margin:0 0 6px;font:600 .85rem Inter,sans-serif;color:var(--texto2)}
+.kpi .val{font:600 1.7rem/1.2 Montserrat,Inter,sans-serif;color:var(--negro)}
+.kpi .val.nd{font:500 1rem Inter,sans-serif;color:var(--texto2)}
+.kpi .nota{color:var(--texto2);font-size:.82rem;margin:4px 0 0}
+.filt2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-bottom:10px}
+.filt2>div{min-width:0}
+@media (max-width:620px){
+  .dos,.plan,.filt2{grid-template-columns:1fr}
+  .punto{padding:12px 12px 14px}
+}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/sesion.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="marca"><img src="../assets/logo-texto-crema-hires.png" alt="DITALCAR"><span>Ruta de Experiencia</span></div>
+    <div class="top-acc">
+      <a class="btn" href="../">← Inicio</a>
+      <button class="btn" type="button" id="b-salir">Salir</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p id="cargando" role="status">Cargando…</p>
+
+  <section id="sin-acceso" hidden>
+    <p role="alert">Todavía no tienes un local asignado para la Ruta de Experiencia. Pídele a Experiencia de Clientes que te lo asigne.</p>
+    <p><a href="../">← Volver</a></p>
+  </section>
+
+  <section id="app" hidden>
+    <h1>Ruta de Experiencia</h1>
+    <p class="sub">Recorre tu local, marca cada punto y deja registrado lo que encuentres.</p>
+
+    <div class="msg err" id="m-err" role="alert" hidden></div>
+    <div class="msg ok" id="m-ok" role="status" hidden></div>
+
+    <div class="tabs" role="tablist" aria-label="Secciones">
+      <button class="tab" role="tab" id="t-revision" aria-controls="p-revision" aria-selected="true" type="button">Revisión</button>
+      <button class="tab" role="tab" id="t-registradas" aria-controls="p-registradas" aria-selected="false" tabindex="-1" type="button">Registradas</button>
+      <button class="tab" role="tab" id="t-resultados" aria-controls="p-resultados" aria-selected="false" tabindex="-1" type="button">Resultados</button>
+    </div>
+
+    <!-- 1. Revisión -->
+    <div role="tabpanel" id="p-revision" aria-labelledby="t-revision">
+      <div class="franja" id="franja" role="status" hidden></div>
+      <div class="tarjeta">
+        <div class="dos">
+          <div>
+            <label for="sel-modo">Tipo</label>
+            <select id="sel-modo"></select>
+          </div>
+          <div>
+            <label for="sel-local">Local</label>
+            <select id="sel-local"></select>
+          </div>
+        </div>
+        <p class="ayuda">«Solicitado» quiere decir que ya se pidió y está en camino.</p>
+      </div>
+
+      <div class="resumen">
+        <div class="pb" id="pb" role="progressbar" aria-label="Avance de la revisión" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pb-i"></i></div>
+        <div class="res-txt"><span id="pb-t"></span><span id="autoguardado" role="status" aria-live="polite"></span></div>
+      </div>
+
+      <div id="puntos"></div>
+
+      <section class="tarjeta" aria-labelledby="cierre-h">
+        <h2 id="cierre-h">Cierre · Brechas detectadas y acciones</h2>
+        <label for="cierre-ajustes">Modificaciones o ajustes realizados durante la caminata *</label>
+        <textarea id="cierre-ajustes"></textarea>
+        <label for="cierre-pendientes">Acciones correctivas pendientes, responsable y fecha compromiso *</label>
+        <textarea id="cierre-pendientes"></textarea>
+        <label for="cierre-comentario">¿Hay algo que no haya estado considerado en el checklist que quisieras comentar?</label>
+        <textarea id="cierre-comentario"></textarea>
+      </section>
+
+      <div class="fila" style="justify-content:flex-start">
+        <button class="btn pri" type="button" id="b-finalizar">Finalizar</button>
+        <button class="btn" type="button" id="b-nueva">Nueva revisión</button>
+      </div>
+    </div>
+
+    <!-- 2. Registradas -->
+    <div role="tabpanel" id="p-registradas" aria-labelledby="t-registradas" hidden>
+      <div class="filt2">
+        <div><label for="f-local">Local</label><select id="f-local"></select></div>
+        <div><label for="f-modo">Tipo</label>
+          <select id="f-modo"><option value="">Todos</option><option value="RUTA">Ruta</option><option value="AUDITORIA">Auditoría</option></select></div>
+      </div>
+      <p class="cuenta" id="cuenta-reg" role="status"></p>
+      <div id="lista-reg"></div>
+    </div>
+
+    <!-- 3. Resultados -->
+    <div role="tabpanel" id="p-resultados" aria-labelledby="t-resultados" hidden>
+      <div class="filt2">
+        <div><label for="sel-res-local">Local</label><select id="sel-res-local"></select></div>
+      </div>
+      <div id="res-cont" aria-live="polite"></div>
+      <div id="res-admin"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Confirmar finalización -->
+<dialog id="d-final" aria-labelledby="df-titulo">
+  <div class="dlg">
+    <h2 id="df-titulo">Finalizar revisión</h2>
+    <p>Al finalizar ya no podrás modificarla.</p>
+    <div class="fila">
+      <button class="btn" type="button" id="df-cancelar">Cancelar</button>
+      <button class="btn pri" type="button" id="df-ok">Finalizar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Confirmar interruptor -->
+<dialog id="d-interruptor" aria-labelledby="di-titulo">
+  <div class="dlg">
+    <h2 id="di-titulo">Interruptor de la Ruta</h2>
+    <p id="di-texto"></p>
+    <p class="ayuda">Encendida: la adherencia se cuenta desde esta semana. Apagada: se muestra 'En implementación'. No borra datos.</p>
+    <div class="msg err" id="di-err" role="alert" hidden></div>
+    <div class="fila">
+      <button class="btn" type="button" id="di-cancelar">Cancelar</button>
+      <button class="btn pri" type="button" id="di-ok">Confirmar</button>
+    </div>
+  </div>
+</dialog>
+
+<footer>Experiencia que te lleva lejos</footer>
+
+<script>
+(function(){
+"use strict";
+const D = window.DITO;
+const $ = (s, r) => (r || document).querySelector(s);
+
+const RE_ID = /^RUTA-[A-Z0-9-]{6,40}$/;
+const CLAVE_LS = "dito-ruta-borrador";
+const MAX_BYTES = 10 * 1024 * 1024;
+const ESTADOS = { CUMPLE: "Cumple", NO_CUMPLE: "No cumple", SOLICITADO: "Solicitado" };
+const MODOS = { RUTA: "Ruta", AUDITORIA: "Auditoría" };
+const COLS_REV = "id,modo,local,estado,autor_id,autor_email,autor_nombre,autor_cargo,respuestas,ajustes,pendientes,comentario,cumple,no_cumple,solicitado,creado,actualizado,finalizada";
+
+let acceso = null, miId = null, puntos = [];
+let config = { activa: false, desde: null };
+let rev = null;                 // revisión abierta en la pestaña 1
+let sucio = false, ver = 0;     // cambios sin guardar en el servidor
+let promEnCurso = null, rehacer = false, timerAuto = null, finalizando = false;
+let registradas = [];
+let tokRes = 0;
+const conteos = new Map();
+
+// ---------- utilidades ----------
+function h(tag, attrs){
+  const e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(k => {
+    const v = attrs[k];
+    if (v === false || v == null) return;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.slice(0,2) === "on") e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  });
+  for (let i = 2; i < arguments.length; i++){
+    const c = arguments[i];
+    if (c == null || c === false) continue;
+    if (Array.isArray(c)) c.forEach(x => e.appendChild(x));
+    else e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return e;
+}
+function vaciar(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+function setMsg(el, texto){ el.textContent = texto || ""; el.hidden = !texto; }
+function errTexto(e, defecto){
+  const m = e && e.message ? String(e.message) : "";
+  if (/failed to fetch|networkerror|load failed|network request/i.test(m)) return "no hay conexión. Lo que escribiste queda en este dispositivo.";
+  return m || defecto;
+}
+let tOk = null;
+function avisoOk(t){ setMsg($("#m-ok"), t); clearTimeout(tOk); if (t) tOk = setTimeout(() => setMsg($("#m-ok"), ""), 6000); }
+function avisoErr(t){ setMsg($("#m-err"), t); }
+async function ocupado(btn, texto, fn){
+  const t = btn.textContent;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = texto;
+  try { return await fn(); }
+  finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = t; }
+}
+function fmtFecha(iso){
+  try { return new Date(iso).toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" }); } catch(e){ return String(iso || ""); }
+}
+function fmtDia(iso){
+  try { return new Date(iso).toLocaleDateString("es-CL", { dateStyle: "medium" }); } catch(e){ return String(iso || ""); }
+}
+function fmtNum(v, min, max){ return v.toLocaleString("es-CL", { minimumFractionDigits: min, maximumFractionDigits: max }); }
+function fmtPct(v){ return v == null ? "—" : fmtNum(v, 0, 1) + " %"; }
+function celda(etiqueta, clase){
+  const v = h("div", { class: "v" });
+  for (let i = 2; i < arguments.length; i++){ const c = arguments[i]; if (c != null && c !== false) v.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+  return h("td", { "data-label": etiqueta, class: clase || false }, v);
+}
+function nuevoId(){
+  const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let al = "";
+  for (let i = 0; i < 4; i++) al += A[Math.floor(Math.random() * A.length)];
+  return "RUTA-" + Date.now() + "-" + al;
+}
+function setUrlId(id){
+  try {
+    const u = new URL(location.href);
+    if (id) u.searchParams.set("id", id); else u.searchParams.delete("id");
+    history.replaceState(null, "", u.toString());
+  } catch(e){}
+}
+function pctDe(r){
+  const den = (r.cumple || 0) + (r.no_cumple || 0) + (r.solicitado || 0);
+  return den > 0 ? (r.cumple || 0) / den * 100 : null;
+}
+
+// ---------- modelo de la revisión abierta ----------
+function nuevaRev(){
+  return { id: nuevoId(), modo: "RUTA", local: acceso.locales.length === 1 ? acceso.locales[0] : "", estado: "BORRADOR",
+    autor_id: miId, autor_email: "", autor_nombre: "", existe: false, resp: {}, ajustes: "", pendientes: "", comentario: "", finalizada: null };
+}
+function mapaDesdeArr(arr){
+  const m = {};
+  (Array.isArray(arr) ? arr : []).forEach(x => {
+    if (!x || !x.itemId) return;
+    const la = x.localAction || null;
+    m[x.itemId] = {
+      itemId: x.itemId, status: x.status || null, detail: x.detail || "",
+      missing: Array.isArray(x.missing) ? x.missing.slice() : [],
+      evidence: Array.isArray(x.evidence) ? x.evidence.slice() : [],
+      resolutionMode: x.resolutionMode === "LOCAL_ACTION" ? "LOCAL_ACTION" : null,
+      localAction: la ? { owner: la.owner || "", dueDate: la.dueDate || "", note: la.note || "" } : null
+    };
+  });
+  return m;
+}
+function revDesdeFila(r){
+  return { id: r.id, modo: r.modo, local: r.local, estado: r.estado, autor_id: r.autor_id, autor_email: r.autor_email || "",
+    autor_nombre: r.autor_nombre || "", existe: true, resp: mapaDesdeArr(r.respuestas), ajustes: r.ajustes || "",
+    pendientes: r.pendientes || "", comentario: r.comentario || "", finalizada: r.finalizada || null };
+}
+function revDesdeLocal(ls){
+  const p = ls.p;
+  return { id: p.id, modo: p.modo === "AUDITORIA" ? "AUDITORIA" : "RUTA", local: p.local || "", estado: "BORRADOR", autor_id: miId,
+    autor_email: "", autor_nombre: "", existe: !!ls.existe, resp: mapaDesdeArr(p.respuestas), ajustes: p.ajustes || "",
+    pendientes: p.pendientes || "", comentario: p.comentario || "", finalizada: null };
+}
+function resp(id){
+  if (!rev.resp[id]) rev.resp[id] = { itemId: id, status: null, detail: "", missing: [], evidence: [], resolutionMode: null, localAction: null };
+  return rev.resp[id];
+}
+function soloLectura(){ return !rev || rev.estado === "FINALIZADA" || rev.autor_id !== miId; }
+function respuestasArr(){
+  const out = [];
+  puntos.forEach(p => {
+    const a = rev.resp[p.id];
+    if (!a) return;
+    const tiene = a.status || (a.detail && a.detail.trim()) || a.missing.length || a.evidence.length || a.resolutionMode;
+    if (!tiene) return;
+    const o = { itemId: p.id, detail: a.detail || "", missing: a.missing.slice(), evidence: a.evidence.slice() };
+    if (a.status) o.status = a.status;
+    if (a.resolutionMode === "LOCAL_ACTION"){
+      const l = a.localAction || {};
+      o.resolutionMode = "LOCAL_ACTION";
+      o.localAction = { owner: l.owner || "", dueDate: l.dueDate || "", note: l.note || "" };
+    }
+    out.push(o);
+  });
+  return out;
+}
+function payload(){
+  return { id: rev.id, modo: rev.modo, local: rev.local || null, respuestas: respuestasArr(),
+    ajustes: rev.ajustes, pendientes: rev.pendientes, comentario: rev.comentario };
+}
+function hayContenido(){
+  return respuestasArr().length > 0 || !!(rev.ajustes.trim() || rev.pendientes.trim() || rev.comentario.trim());
+}
+
+// ---------- borrador en este dispositivo ----------
+function guardarLocal(){
+  if (soloLectura()) return;
+  try { localStorage.setItem(CLAVE_LS, JSON.stringify({ autor: miId, ts: Date.now(), existe: rev.existe, p: payload() })); } catch(e){}
+}
+function leerLocal(){
+  try {
+    const ls = JSON.parse(localStorage.getItem(CLAVE_LS) || "null");
+    if (ls && ls.autor === miId && ls.p && RE_ID.test(String(ls.p.id || ""))) return ls;
+  } catch(e){}
+  return null;
+}
+function limpiarLocal(id){
+  try {
+    const ls = JSON.parse(localStorage.getItem(CLAVE_LS) || "null");
+    if (!ls || !ls.p || ls.p.id === id) localStorage.removeItem(CLAVE_LS);
+  } catch(e){ try { localStorage.removeItem(CLAVE_LS); } catch(e2){} }
+}
+
+// ---------- guardado ----------
+function setAuto(texto, tipo){
+  const el = $("#autoguardado");
+  el.textContent = texto || "";
+  el.className = tipo || "";
+}
+function puedeGuardar(){ return !!(rev && rev.local && !soloLectura() && !finalizando); }
+function cambio(){
+  if (soloLectura()) return;
+  sucio = true; ver++;
+  guardarLocal();
+  actualizarProgreso();
+  programarAuto();
+}
+function programarAuto(){
+  clearTimeout(timerAuto);
+  if (!rev.local){
+    if (hayContenido()) setAuto("Sin guardar: elige un local para poder guardar.", "err");
+    return;
+  }
+  if (!puedeGuardar()) return;
+  timerAuto = setTimeout(autoGuardar, 1600);
+}
+function autoGuardar(){
+  if (!sucio || !puedeGuardar() || !hayContenido()) return;
+  guardarBorrador().catch(() => {});
+}
+async function enviar(){
+  const r = rev;
+  const { data, error } = await D.sb.rpc("dito_ruta_guardar", { p: payload(), p_finalizar: false });
+  if (error) throw error;
+  if (rev === r){
+    r.existe = true;
+    if (data){ r.autor_id = data.autor_id || r.autor_id; r.autor_nombre = data.autor_nombre || r.autor_nombre; r.autor_email = data.autor_email || r.autor_email; }
+    setUrlId(r.id);
+  }
+  return data;
+}
+// Un solo guardado a la vez: si llega otro pedido mientras se guarda, se repite al terminar con lo más nuevo.
+function guardarBorrador(){
+  if (promEnCurso){ rehacer = true; return promEnCurso; }
+  const r = rev;
+  promEnCurso = (async () => {
+    try {
+      let v;
+      do {
+        rehacer = false; v = ver;
+        setAuto("Guardando…", "");
+        await enviar();
+        if (ver === v) sucio = false;
+      } while (rehacer && puedeGuardar());
+      if (rev === r) setAuto("Guardado", "ok");
+    } catch(e){
+      setAuto("Sin guardar: " + errTexto(e, "intenta de nuevo."), "err");
+      throw e;
+    } finally { promEnCurso = null; }
+  })();
+  return promEnCurso;
+}
+async function finalizar(){
+  finalizando = true; clearTimeout(timerAuto);
+  try {
+    if (promEnCurso) await promEnCurso.catch(() => {});
+    const { data, error } = await D.sb.rpc("dito_ruta_guardar", { p: payload(), p_finalizar: true });
+    if (error) throw error;
+    rev.estado = "FINALIZADA"; rev.existe = true;
+    if (data){
+      rev.finalizada = data.finalizada || new Date().toISOString();
+      rev.autor_id = data.autor_id || rev.autor_id;
+      rev.autor_nombre = data.autor_nombre || rev.autor_nombre;
+      rev.autor_email = data.autor_email || rev.autor_email;
+    }
+    sucio = false;
+    limpiarLocal(rev.id);
+    setUrlId(rev.id);
+  } finally { finalizando = false; }
+}
+// Antes de cambiar de revisión: guarda lo pendiente o pregunta. Devuelve false si la persona se arrepiente.
+async function soltarActual(){
+  if (!rev) return true;
+  clearTimeout(timerAuto);
+  if (promEnCurso) await promEnCurso.catch(() => {});
+  if (sucio && !soloLectura() && hayContenido()){
+    let ok = false;
+    if (puedeGuardar()){ try { await guardarBorrador(); ok = true; } catch(e){ ok = false; } }
+    if (!ok && !window.confirm("Hay cambios que no se pudieron guardar. Si sigues, se pierden. ¿Quieres descartarlos?")){ programarAuto(); return false; }
+  }
+  limpiarLocal(rev.id);
+  sucio = false;
+  return true;
+}
+
+// ---------- dibujo de la revisión ----------
+function renderRevision(){
+  const ro = soloLectura();
+  // franja
+  const fr = $("#franja");
+  const autor = rev.autor_nombre || rev.autor_email || "otra persona";
+  if (rev.estado === "FINALIZADA"){ fr.textContent = "Finalizada el " + fmtFecha(rev.finalizada) + " por " + autor; fr.hidden = false; }
+  else if (ro){ fr.textContent = "Borrador de " + autor + ". Solo lectura."; fr.hidden = false; }
+  else fr.hidden = true;
+  // tipo
+  const sm = $("#sel-modo"); vaciar(sm);
+  sm.appendChild(h("option", { value: "RUTA", text: MODOS.RUTA }));
+  if (acceso.auditar || rev.modo === "AUDITORIA") sm.appendChild(h("option", { value: "AUDITORIA", text: MODOS.AUDITORIA }));
+  sm.value = rev.modo;
+  sm.disabled = ro || rev.existe;
+  // local
+  const sl = $("#sel-local"); vaciar(sl);
+  const locales = acceso.locales.slice();
+  if (rev.local && locales.indexOf(rev.local) < 0) locales.push(rev.local);
+  if (locales.length !== 1 || !rev.local) sl.appendChild(h("option", { value: "", text: "Elige un local" }));
+  locales.forEach(l => sl.appendChild(h("option", { value: l, text: l })));
+  sl.value = rev.local || "";
+  sl.disabled = ro;
+  // cierre
+  [["#cierre-ajustes", rev.ajustes], ["#cierre-pendientes", rev.pendientes], ["#cierre-comentario", rev.comentario]].forEach(x => {
+    const t = $(x[0]); t.value = x[1]; t.disabled = ro;
+  });
+  $("#b-finalizar").hidden = ro;
+  $("#autoguardado").hidden = ro;
+  renderPuntos();
+  actualizarProgreso();
+}
+function renderPuntos(){
+  const cont = $("#puntos"); vaciar(cont); conteos.clear();
+  const grupos = [];
+  puntos.forEach(p => {
+    let g = grupos.find(x => x.n === p.seccion);
+    if (!g){ g = { n: p.seccion, items: [] }; grupos.push(g); }
+    g.items.push(p);
+  });
+  grupos.forEach((g, i) => {
+    const cnt = h("span", { class: "cnt" });
+    conteos.set(g.n, { el: cnt, items: g.items });
+    const sec = h("section", { class: "seccion", "aria-labelledby": "sec-" + i },
+      h("div", { class: "sec-cab" }, h("h2", { id: "sec-" + i, text: g.n }), cnt));
+    g.items.forEach(p => sec.appendChild(h("div", { "data-p": p.id }, cardPunto(p))));
+    cont.appendChild(sec);
+  });
+}
+function slotDe(p){ return $('[data-p="' + CSS.escape(p.id) + '"]'); }
+function repintar(p){
+  const slot = slotDe(p);
+  if (!slot) return;
+  vaciar(slot); slot.appendChild(cardPunto(p));
+  return slot;
+}
+function actualizarProgreso(){
+  const total = puntos.length;
+  const resp1 = x => rev.resp[x.id] && rev.resp[x.id].status;
+  const n = puntos.filter(resp1).length;
+  const pct = total ? Math.round(n / total * 100) : 0;
+  $("#pb").setAttribute("aria-valuenow", String(pct));
+  $("#pb-i").style.width = pct + "%";
+  $("#pb-t").textContent = pct + " % · " + n + " de " + total + " puntos respondidos";
+  conteos.forEach(c => { c.el.textContent = c.items.filter(resp1).length + " / " + c.items.length; });
+}
+
+function cardPunto(p){
+  const a = resp(p.id), ro = soloLectura();
+  const card = h("article", { class: "punto" + (a.status ? " e-" + a.status.toLowerCase() : "") });
+  card.appendChild(h("div", { class: "punto-tit" }, h("span", { class: "cod", text: p.id.replace(/^RUTA-/, "") }), h("h3", { text: p.pregunta })));
+
+  // estado
+  const fs = h("fieldset", { class: "estados" }, h("legend", { class: "sr", text: "Estado de: " + p.pregunta }));
+  p.estados.forEach(est => {
+    const inp = h("input", { type: "radio", name: "est-" + p.id, value: est, checked: a.status === est, disabled: ro, onchange: () => elegirEstado(p, est) });
+    fs.appendChild(h("label", { class: "est e-" + est.toLowerCase() }, inp, h("span", { text: ESTADOS[est] || est })));
+  });
+  card.appendChild(fs);
+
+  // faltantes
+  if (p.faltantes && p.faltantes.length && a.status && a.status !== "CUMPLE"){
+    const g = h("div", { class: "checks" });
+    p.faltantes.forEach(f => {
+      const i = h("input", { type: "checkbox", value: f, checked: a.missing.indexOf(f) >= 0, disabled: ro, onchange: e => {
+        a.missing = e.target.checked ? a.missing.concat(f) : a.missing.filter(x => x !== f);
+        cambio();
+      } });
+      g.appendChild(h("label", { class: "chk" }, i, h("span", { text: f })));
+    });
+    card.appendChild(h("fieldset", { class: "faltan" }, h("legend", { text: "¿Qué está faltando? *" }), g));
+  }
+
+  // detalle
+  if (a.status && (a.status !== "CUMPLE" || (a.detail && a.detail.trim()))){
+    const oblig = p.detalle_obligatorio.indexOf(a.status) >= 0;
+    const id = "det-" + p.id;
+    const ta = h("textarea", { id, rows: "3", disabled: ro, "aria-required": oblig ? "true" : false,
+      placeholder: ro ? false : "Describe con el detalle necesario para poder gestionar la solución.",
+      oninput: e => { a.detail = e.target.value; cambio(); } });
+    ta.value = a.detail || "";
+    card.appendChild(h("div", { class: "campo" }, h("label", { for: id, text: (p.detalle_etiqueta || "Detallar") + (oblig ? " *" : "") }), ta));
+  }
+
+  // evidencia
+  if (p.evidencia) card.appendChild(bloqueEvidencia(p, a, ro));
+
+  // brecha
+  if (a.status === "NO_CUMPLE" || a.status === "SOLICITADO") card.appendChild(bloqueBrecha(p, a, ro));
+  return card;
+}
+
+function elegirEstado(p, est){
+  if (soloLectura()) return;
+  const a = resp(p.id);
+  a.status = est;
+  if (est === "CUMPLE"){ a.resolutionMode = null; a.localAction = null; }
+  const slot = repintar(p);
+  const i = slot && slot.querySelector('input[type="radio"]:checked');
+  if (i) i.focus();
+  cambio();
+}
+
+function bloqueBrecha(p, a, ro){
+  const box = h("div", { class: "brecha" });
+  box.appendChild(h("p", { class: "evid-tit" }, h("strong", { text: "¿Cómo se gestionará esta brecha?" })));
+  const chk = h("input", { type: "checkbox", "data-plan": "1", checked: a.resolutionMode === "LOCAL_ACTION", disabled: ro, onchange: e => {
+    if (e.target.checked){ a.resolutionMode = "LOCAL_ACTION"; if (!a.localAction) a.localAction = { owner: "", dueDate: "", note: "" }; }
+    else a.resolutionMode = null;
+    const slot = repintar(p);
+    const n = slot && slot.querySelector('input[data-plan]');
+    if (n) n.focus();
+    cambio();
+  } });
+  box.appendChild(h("label", { class: "chk" }, chk, h("span", { text: "Plan local" })));
+  if (a.resolutionMode === "LOCAL_ACTION"){
+    const l = a.localAction || (a.localAction = { owner: "", dueDate: "", note: "" });
+    const campo = (clave, etiqueta, ctl, ancho) => {
+      const id = "pl-" + clave + "-" + p.id;
+      ctl.id = id;
+      return h("div", { class: ancho ? "ancho" : false }, h("label", { for: id, text: etiqueta + " *" }), ctl);
+    };
+    const owner = h("input", { type: "text", autocomplete: "off", disabled: ro, "aria-required": "true", oninput: e => { l.owner = e.target.value; cambio(); } });
+    owner.value = l.owner || "";
+    const fecha = h("input", { type: "date", disabled: ro, "aria-required": "true", oninput: e => { l.dueDate = e.target.value; cambio(); } });
+    fecha.value = l.dueDate || "";
+    const nota = h("textarea", { rows: "3", disabled: ro, "aria-required": "true", oninput: e => { l.note = e.target.value; cambio(); } });
+    nota.value = l.note || "";
+    box.appendChild(h("div", { class: "plan" },
+      campo("owner", "Responsable", owner), campo("fecha", "Fecha compromiso", fecha), campo("nota", "Plan / compromiso", nota, true)));
+  }
+  if (!ro) box.appendChild(h("p", { class: "ayuda", text: "Pronto podrás crear la solicitud desde aquí." }));
+  return box;
+}
+
+function bloqueEvidencia(p, a, ro){
+  const box = h("div", { class: "evid" });
+  box.appendChild(h("p", { class: "evid-tit" }, h("strong", { text: "Imágenes de verificación" }), h("span", { text: " · Hasta 10 MB por archivo" })));
+  if (!ro) box.appendChild(h("p", { class: "ayuda", text: "Obligatoria para finalizar." }));
+  if (a.evidence.length){
+    const ul = h("ul", { class: "archivos" });
+    a.evidence.forEach((ev, idx) => {
+      const nombre = ev.name || "archivo";
+      const ver1 = h("button", { class: "btn chico", type: "button", text: "Ver", "aria-label": "Ver " + nombre });
+      ver1.addEventListener("click", () => ocupado(ver1, "Abriendo…", () => verArchivo(ev)));
+      const li = h("li", null, h("span", { class: "nom", text: nombre }), ver1);
+      if (!ro) li.appendChild(h("button", { class: "btn chico", type: "button", text: "Quitar", "aria-label": "Quitar " + nombre, onclick: () => {
+        a.evidence = a.evidence.filter((x, i) => i !== idx);
+        repintar(p); cambio();
+      } }));
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+  if (!ro){
+    const file = h("input", { type: "file", accept: "image/*,.pdf", hidden: true, tabindex: "-1", "aria-hidden": "true" });
+    const btn = h("button", { class: "btn", type: "button", text: "Subir evidencia", style: "margin-top:10px", "data-subir": "1" });
+    btn.addEventListener("click", () => file.click());
+    file.addEventListener("change", () => { const f = file.files && file.files[0]; file.value = ""; subir(p, f, btn); });
+    box.appendChild(btn); box.appendChild(file);
+  }
+  return box;
+}
+async function verArchivo(ev){
+  const { data, error } = await D.sb.storage.from("dito-ruta").createSignedUrl(ev.path, 300);
+  if (error || !data || !data.signedUrl){ avisoErr("No se pudo abrir el archivo. " + errTexto(error, "Intenta de nuevo.")); return; }
+  const a = h("a", { href: data.signedUrl, target: "_blank", rel: "noopener" });
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function subir(p, file, btn){
+  if (!file || soloLectura()) return;
+  avisoErr("");
+  if (file.size > MAX_BYTES){ avisoErr("«" + file.name + "» pesa más de 10 MB. Elige un archivo más liviano."); return; }
+  const esPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  if (!/^image\//.test(file.type) && !esPdf){ avisoErr("Solo se aceptan imágenes o PDF."); return; }
+  if (!rev.local){ avisoErr("Elige el local antes de subir evidencia."); $("#sel-local").focus(); return; }
+  const r = rev;
+  await ocupado(btn, "Subiendo…", async () => {
+    try {
+      if (!r.existe) await guardarBorrador();
+      if (rev !== r) return;
+      const nombre = file.name.replace(/[^A-Za-z0-9._-]/g, "_").slice(-60);
+      const path = r.id + "/" + p.id + "/" + crypto.randomUUID() + "-" + nombre;
+      const { error } = await D.sb.storage.from("dito-ruta").upload(path, file, { contentType: file.type || (esPdf ? "application/pdf" : undefined) });
+      if (error) throw error;
+      if (rev !== r) return;
+      resp(p.id).evidence.push({ path, name: file.name, size: file.size, type: file.type || (esPdf ? "application/pdf" : "") });
+      const slot = repintar(p);
+      const b = slot && slot.querySelector("button[data-subir]");
+      if (b) b.focus();
+      cambio();
+      avisoOk("Archivo subido.");
+    } catch(e){ avisoErr("No se pudo subir el archivo. " + errTexto(e, "Intenta de nuevo.")); }
+  });
+}
+
+// ---------- abrir / nueva ----------
+async function cargarFila(id){
+  const { data, error } = await D.sb.from("dito_ruta_revisiones").select(COLS_REV).eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+async function abrirPorId(id){
+  if (!(await soltarActual())) return false;
+  avisoErr(""); avisoOk("");
+  let data;
+  try { data = await cargarFila(id); }
+  catch(e){ avisoErr("No se pudo abrir la revisión. " + errTexto(e, "Intenta de nuevo.")); return false; }
+  if (!data){ avisoErr("No encontré esa revisión o no tienes acceso a ella."); return false; }
+  let r = revDesdeFila(data), recuperado = false;
+  const ls = leerLocal();
+  if (ls && ls.p.id === data.id && data.estado === "BORRADOR" && data.autor_id === miId && ls.ts > Date.parse(data.actualizado)){
+    r = revDesdeLocal(ls); r.existe = true; recuperado = true;
+  }
+  rev = r; sucio = false; ver++;
+  setAuto("");
+  renderRevision();
+  activarTab("revision");
+  setUrlId(id);
+  if (recuperado){ sucio = true; avisoOk("Recuperé lo último que escribiste en este dispositivo."); programarAuto(); }
+  window.scrollTo(0, 0);
+  return true;
+}
+async function nueva(){
+  if (!(await soltarActual())) return;
+  avisoErr(""); avisoOk("");
+  rev = nuevaRev(); sucio = false; ver++;
+  setUrlId(null); setAuto("");
+  renderRevision(); activarTab("revision");
+  window.scrollTo(0, 0);
+}
+
+// ---------- pestañas ----------
+const TABS = ["revision","registradas","resultados"];
+function activarTab(n, foco){
+  TABS.forEach(t => {
+    const sel = t === n;
+    const b = $("#t-" + t);
+    b.setAttribute("aria-selected", sel ? "true" : "false");
+    b.tabIndex = sel ? 0 : -1;
+    $("#p-" + t).hidden = !sel;
+    if (sel && foco) b.focus();
+  });
+  if (n === "registradas") cargarRegistradas();
+  if (n === "resultados") cargarResultados();
+}
+TABS.forEach((t, i) => {
+  const b = $("#t-" + t);
+  b.addEventListener("click", () => activarTab(t));
+  b.addEventListener("keydown", ev => {
+    let j = null;
+    if (ev.key === "ArrowRight") j = (i + 1) % TABS.length;
+    else if (ev.key === "ArrowLeft") j = (i + TABS.length - 1) % TABS.length;
+    else if (ev.key === "Home") j = 0;
+    else if (ev.key === "End") j = TABS.length - 1;
+    if (j !== null){ ev.preventDefault(); activarTab(TABS[j], true); }
+  });
+});
+
+// ---------- Registradas ----------
+async function cargarRegistradas(){
+  const cont = $("#lista-reg");
+  $("#cuenta-reg").textContent = "Cargando…";
+  const { data, error } = await D.sb.from("dito_ruta_revisiones")
+    .select("id,modo,local,estado,autor_nombre,autor_email,cumple,no_cumple,solicitado,actualizado,finalizada")
+    .order("actualizado", { ascending: false }).limit(100);
+  if (error){ vaciar(cont); $("#cuenta-reg").textContent = ""; avisoErr("No se pudieron cargar las revisiones. " + errTexto(error, "Intenta de nuevo.")); return; }
+  avisoErr("");
+  registradas = data || [];
+  const sel = $("#f-local"), previo = sel.value;
+  vaciar(sel);
+  sel.appendChild(h("option", { value: "", text: "Todos" }));
+  const orden = acceso.locales.slice();
+  registradas.forEach(r => { if (orden.indexOf(r.local) < 0) orden.push(r.local); });
+  orden.filter(l => registradas.some(r => r.local === l)).forEach(l => sel.appendChild(h("option", { value: l, text: l })));
+  sel.value = Array.prototype.some.call(sel.options, o => o.value === previo) ? previo : "";
+  renderRegistradas();
+}
+function renderRegistradas(){
+  const cont = $("#lista-reg"); vaciar(cont);
+  const fl = $("#f-local").value, fm = $("#f-modo").value;
+  const lista = registradas.filter(r => (!fl || r.local === fl) && (!fm || r.modo === fm));
+  $("#cuenta-reg").textContent = lista.length + " de " + registradas.length + " revisiones";
+  if (!lista.length){ cont.appendChild(h("div", { class: "vacio", text: registradas.length ? "No hay revisiones con ese filtro." : "Todavía no hay revisiones registradas." })); return; }
+  const tbody = h("tbody");
+  lista.forEach(r => {
+    const fin = r.estado === "FINALIZADA";
+    tbody.appendChild(h("tr", null,
+      celda("Local", false, r.local),
+      celda("Tipo", false, MODOS[r.modo] || r.modo),
+      celda("Estado", false, h("span", { class: "tag" + (fin ? " ok" : ""), text: fin ? "Finalizada" : "Borrador" })),
+      celda("Fecha", false, fmtFecha(fin && r.finalizada ? r.finalizada : r.actualizado)),
+      celda("Autor", false, r.autor_nombre || r.autor_email || "—"),
+      celda("Resultado", false, h("span", { title: r.cumple + " cumple, " + r.no_cumple + " no cumple, " + r.solicitado + " solicitado", text: "✓ " + r.cumple + " · ! " + r.no_cumple + " · S " + r.solicitado })),
+      celda("Cumplimiento", false, fmtPct(pctDe(r))),
+      celda("Acciones", false, h("button", { class: "btn chico", type: "button", text: "Abrir", "aria-label": "Abrir revisión de " + r.local + " del " + fmtFecha(fin && r.finalizada ? r.finalizada : r.actualizado), onclick: () => abrirPorId(r.id) }))
+    ));
+  });
+  cont.appendChild(h("table", { class: "tabla", "aria-label": "Revisiones registradas" },
+    h("thead", null, h("tr", null, ["Local","Tipo","Estado","Fecha","Autor","Resultado","Cumplimiento","Acciones"].map(t => h("th", { scope: "col", text: t })))),
+    tbody));
+}
+
+// ---------- Resultados ----------
+async function cargarConfig(){
+  try {
+    const { data, error } = await D.sb.from("dito_config").select("valor").eq("clave", "RUTA_IMPLEMENTACION").maybeSingle();
+    if (!error && data && data.valor) config = { activa: data.valor.activa === true, desde: data.valor.desde || null };
+  } catch(e){}
+}
+async function cargarResultados(){
+  const sel = $("#sel-res-local");
+  if (!sel.options.length){
+    acceso.locales.forEach(l => sel.appendChild(h("option", { value: l, text: l })));
+    sel.value = (rev && acceso.locales.indexOf(rev.local) >= 0) ? rev.local : acceso.locales[0];
+  }
+  await cargarConfig();
+  renderInterruptor();
+  await calcularResultados();
+}
+function lunesDe(d){
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  x.setDate(x.getDate() - ((x.getDay() + 6) % 7));
+  return x;
+}
+function claveSemana(d){ const l = lunesDe(d); return l.getFullYear() + "-" + (l.getMonth() + 1) + "-" + l.getDate(); }
+function calcularAdherencia(lista){
+  if (!config.activa) return { texto: "En implementación", nd: false };
+  if (!config.desde) return { texto: "Sin datos todavía", nd: true };
+  const ini = lunesDe(new Date(config.desde)), hoy = new Date();
+  if (isNaN(ini.getTime())) return { texto: "Sin datos todavía", nd: true };
+  const semanas = new Set();
+  lista.forEach(r => { if (r.modo === "RUTA" && r.autor_cargo === "JEFATURA_LOCAL" && r.finalizada) semanas.add(claveSemana(new Date(r.finalizada))); });
+  let esperadas = 0, cumplidas = 0;
+  const w = new Date(ini.getTime());
+  while (w <= hoy && esperadas < 600){
+    esperadas++;
+    if (semanas.has(claveSemana(w))) cumplidas++;
+    w.setDate(w.getDate() + 7);
+  }
+  if (!esperadas) return { texto: "Sin datos todavía", nd: true };
+  return { texto: fmtNum(cumplidas / esperadas * 100, 0, 1) + " %", nota: cumplidas + " de " + esperadas + " semanas con una Ruta finalizada por la jefatura del local" };
+}
+function comparar(respRuta, respAud){
+  const m = x => { const o = {}; (Array.isArray(x) ? x : []).forEach(i => { if (i && i.itemId && i.status) o[i.itemId] = i.status; }); return o; };
+  const A = m(respRuta), B = m(respAud);
+  const pos = id => { const i = puntos.findIndex(p => p.id === id); return i < 0 ? 9999 : i; };
+  let comp = 0, ok = 0; const dif = [];
+  Object.keys(A).filter(id => B[id]).sort((x, y) => pos(x) - pos(y)).forEach(id => {
+    comp++;
+    if (A[id] === B[id]) ok++;
+    else { const p = puntos.find(q => q.id === id); dif.push({ pregunta: p ? p.pregunta : id, ruta: A[id], aud: B[id] }); }
+  });
+  return { comp, ok, dif };
+}
+function kpi(titulo, valor, nota, nd){
+  return h("div", { class: "kpi" }, h("h3", { text: titulo }), h("div", { class: "val" + (nd ? " nd" : ""), text: valor }), nota ? h("p", { class: "nota", text: nota }) : null);
+}
+async function calcularResultados(){
+  const local = $("#sel-res-local").value;
+  const cont = $("#res-cont");
+  if (!local){ vaciar(cont); return; }
+  const tok = ++tokRes;
+  vaciar(cont); cont.appendChild(h("p", { role: "status", text: "Cargando…" }));
+  const { data, error } = await D.sb.from("dito_ruta_revisiones")
+    .select("id,modo,local,estado,autor_cargo,cumple,no_cumple,solicitado,finalizada")
+    .eq("local", local).eq("estado", "FINALIZADA").order("finalizada", { ascending: false }).limit(1000);
+  if (tok !== tokRes) return;
+  vaciar(cont);
+  if (error){ cont.appendChild(h("div", { class: "msg err", role: "alert", text: "No se pudieron cargar los resultados. " + errTexto(error, "Intenta de nuevo.") })); return; }
+  const lista = data || [];
+  const ultRuta = lista.find(r => r.modo === "RUTA") || null;
+  const ultAud = lista.find(r => r.modo === "AUDITORIA") || null;
+
+  // par para exactitud y brecha
+  let par = null, ex = null;
+  if (ultAud){
+    const t = new Date(ultAud.finalizada).getTime();
+    lista.filter(r => r.modo === "RUTA").forEach(r => {
+      const d = Math.abs(new Date(r.finalizada).getTime() - t);
+      if (!par || d < par.d) par = { r, d };
+    });
+    if (par){
+      const f = await D.sb.from("dito_ruta_revisiones").select("id,respuestas").in("id", [ultAud.id, par.r.id]);
+      if (tok !== tokRes) return;
+      if (!f.error && f.data){
+        const rr = f.data.find(x => x.id === par.r.id), ra = f.data.find(x => x.id === ultAud.id);
+        if (rr && ra) ex = comparar(rr.respuestas, ra.respuestas);
+      }
+    }
+  }
+
+  const pRuta = ultRuta ? pctDe(ultRuta) : null, pAud = ultAud ? pctDe(ultAud) : null;
+  const ND = "Sin datos todavía";
+  const kp = h("div", { class: "kpis" });
+  kp.appendChild(pRuta == null ? kpi("Cumplimiento de estándares", ND, "Última Ruta del local", true)
+    : kpi("Cumplimiento de estándares", fmtPct(pRuta), "Última Ruta · " + fmtFecha(ultRuta.finalizada)));
+  kp.appendChild(pAud == null ? kpi("Cumplimiento según auditoría", ND, "Última Auditoría del local", true)
+    : kpi("Cumplimiento según auditoría", fmtPct(pAud), "Última Auditoría · " + fmtFecha(ultAud.finalizada)));
+  if (ex && ex.comp > 0){
+    kp.appendChild(kpi("Exactitud", fmtNum(ex.ok / ex.comp * 100, 1, 1) + " %", ex.ok + " de " + ex.comp + " puntos coinciden · Ruta " + fmtFecha(par.r.finalizada) + " vs Auditoría " + fmtFecha(ultAud.finalizada)));
+  } else kp.appendChild(kpi("Exactitud", ND, "Necesita una Auditoría y una Ruta finalizadas del mismo local", true));
+  const pPar = par ? pctDe(par.r) : null;
+  if (pPar != null && pAud != null){
+    const b = pPar - pAud;
+    kp.appendChild(kpi("Brecha", (b > 0 ? "+" : "") + fmtNum(b, 1, 1) + " pp", "Cumplimiento de la Ruta menos el de la Auditoría (puntos porcentuales)"));
+  } else kp.appendChild(kpi("Brecha", ND, "Ruta menos Auditoría", true));
+  const ad = calcularAdherencia(lista);
+  kp.appendChild(kpi("Adherencia", ad.texto, ad.nota || "", ad.nd));
+  cont.appendChild(kp);
+
+  // diferencias
+  if (ex && ex.comp > 0){
+    const caja = h("div", { class: "tarjeta" }, h("h2", { text: "Diferencias entre Ruta y Auditoría" }));
+    if (!ex.dif.length) caja.appendChild(h("p", { class: "ayuda", text: "Sin diferencias en los puntos comparados." }));
+    else {
+      const tb = h("tbody");
+      ex.dif.forEach(d => tb.appendChild(h("tr", null,
+        celda("Punto", false, d.pregunta),
+        celda("Ruta", false, ESTADOS[d.ruta] || d.ruta),
+        celda("Auditoría", false, ESTADOS[d.aud] || d.aud))));
+      caja.appendChild(h("table", { class: "tabla", "aria-label": "Diferencias entre Ruta y Auditoría" },
+        h("thead", null, h("tr", null, ["Punto","Ruta","Auditoría"].map(t => h("th", { scope: "col", text: t })))), tb));
+    }
+    cont.appendChild(caja);
+  }
+
+  // evolución
+  const evo = h("div", { class: "tarjeta" }, h("h2", { text: "Evolución" }));
+  if (!lista.length) evo.appendChild(h("p", { class: "ayuda", text: ND }));
+  else {
+    const tb = h("tbody");
+    lista.slice(0, 12).forEach(r => tb.appendChild(h("tr", null,
+      celda("Fecha", false, fmtFecha(r.finalizada)),
+      celda("Tipo", false, MODOS[r.modo] || r.modo),
+      celda("Cumplimiento", false, fmtPct(pctDe(r))))));
+    evo.appendChild(h("table", { class: "tabla", "aria-label": "Últimas 12 revisiones finalizadas" },
+      h("thead", null, h("tr", null, ["Fecha","Tipo","Cumplimiento"].map(t => h("th", { scope: "col", text: t })))), tb));
+  }
+  cont.appendChild(evo);
+}
+
+// ---------- Interruptor (solo admin) ----------
+function renderInterruptor(){
+  const cont = $("#res-admin"); vaciar(cont);
+  if (!acceso.admin) return;
+  const estado = config.activa
+    ? "Encendida" + (config.desde ? " desde el " + fmtDia(config.desde) : "")
+    : "Apagada";
+  cont.appendChild(h("div", { class: "tarjeta" },
+    h("h2", { text: "Interruptor de la Ruta" }),
+    h("p", { role: "status", text: "Estado actual: " + estado + "." }),
+    h("p", { class: "ayuda", text: "Encendida: la adherencia se cuenta desde esta semana. Apagada: se muestra 'En implementación'. No borra datos." }),
+    h("button", { class: "btn pri", type: "button", style: "margin-top:12px", id: "b-interruptor", text: config.activa ? "Apagar" : "Encender", onclick: abrirInterruptor })));
+}
+function abrirInterruptor(){
+  setMsg($("#di-err"), "");
+  $("#di-titulo").textContent = config.activa ? "Apagar la Ruta" : "Encender la Ruta";
+  $("#di-texto").textContent = config.activa ? "¿Quieres apagar la Ruta de Experiencia?" : "¿Quieres encender la Ruta de Experiencia?";
+  $("#d-interruptor").showModal();
+}
+$("#di-cancelar").addEventListener("click", () => $("#d-interruptor").close());
+$("#di-ok").addEventListener("click", () => ocupado($("#di-ok"), "Guardando…", async () => {
+  setMsg($("#di-err"), "");
+  try {
+    const { data, error } = await D.sb.rpc("dito_ruta_interruptor", { p_activa: !config.activa });
+    if (error) throw error;
+    if (data) config = { activa: data.activa === true, desde: data.desde || null };
+    else await cargarConfig();
+    $("#d-interruptor").close();
+    renderInterruptor();
+    avisoOk(config.activa ? "La Ruta quedó encendida." : "La Ruta quedó apagada.");
+    await calcularResultados();
+  } catch(e){ setMsg($("#di-err"), "No se pudo cambiar. " + errTexto(e, "Intenta de nuevo.")); }
+}));
+
+// ---------- eventos de la pantalla ----------
+$("#sel-modo").addEventListener("change", e => { if (soloLectura() || rev.existe) return; rev.modo = e.target.value; cambio(); });
+$("#sel-local").addEventListener("change", e => { if (soloLectura()) return; rev.local = e.target.value; cambio(); });
+$("#cierre-ajustes").addEventListener("input", e => { if (soloLectura()) return; rev.ajustes = e.target.value; cambio(); });
+$("#cierre-pendientes").addEventListener("input", e => { if (soloLectura()) return; rev.pendientes = e.target.value; cambio(); });
+$("#cierre-comentario").addEventListener("input", e => { if (soloLectura()) return; rev.comentario = e.target.value; cambio(); });
+$("#b-nueva").addEventListener("click", nueva);
+$("#b-finalizar").addEventListener("click", () => {
+  if (soloLectura()) return;
+  if (!rev.local){ avisoErr("Elige el local antes de finalizar."); $("#sel-local").focus(); return; }
+  avisoErr("");
+  $("#d-final").showModal();
+});
+$("#df-cancelar").addEventListener("click", () => $("#d-final").close());
+$("#df-ok").addEventListener("click", () => ocupado($("#df-ok"), "Finalizando…", async () => {
+  try {
+    await finalizar();
+    $("#d-final").close();
+    renderRevision();
+    avisoErr("");
+    avisoOk("Revisión finalizada.");
+    window.scrollTo(0, 0);
+  } catch(e){
+    $("#d-final").close();
+    avisoOk("");
+    avisoErr(errTexto(e, "No se pudo finalizar. Intenta de nuevo."));
+    if (sucio) programarAuto();
+    window.scrollTo(0, 0);
+  }
+}));
+$("#f-local").addEventListener("change", renderRegistradas);
+$("#f-modo").addEventListener("change", renderRegistradas);
+$("#sel-res-local").addEventListener("change", calcularResultados);
+["#d-final","#d-interruptor"].forEach(s => {
+  const d = $(s);
+  d.addEventListener("mousedown", e => { if (e.target === d) d.close(); });
+});
+$("#b-salir").addEventListener("click", () => { if (D) D.salir(); });
+// Si el teléfono se bloquea o vuelve la red, guarda lo pendiente de inmediato.
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && rev){ clearTimeout(timerAuto); autoGuardar(); } });
+window.addEventListener("online", () => { if (rev) autoGuardar(); });
+
+// ---------- arranque ----------
+(async function(){
+  try {
+    if (!D) throw new Error("No se pudo cargar la sesión. Recarga la página.");
+    const ses = await D.exigirSesion();
+    miId = ses && ses.user ? ses.user.id : null;
+    await D.miPerfil();   // enlaza la cuenta; el resultado no se usa
+    const { data: ac, error: eAc } = await D.sb.rpc("dito_ruta_mi_acceso");
+    $("#cargando").hidden = true;
+    if (eAc || !ac || !Array.isArray(ac.locales) || !ac.locales.length){ $("#sin-acceso").hidden = false; return; }
+    acceso = { locales: ac.locales, auditar: ac.auditar === true, admin: ac.admin === true };
+
+    const pr = await D.sb.from("dito_ruta_puntos")
+      .select("id,seccion,pregunta,estados,detalle_etiqueta,detalle_obligatorio,evidencia,faltantes,orden")
+      .eq("activo", true).order("orden", { ascending: true });
+    $("#app").hidden = false;
+    if (pr.error) avisoErr("No se pudieron cargar los puntos de la Ruta. " + errTexto(pr.error, "Recarga la página."));
+    puntos = (pr.data || []).map(p => Object.assign({}, p, { estados: p.estados || [], detalle_obligatorio: p.detalle_obligatorio || [], faltantes: p.faltantes || [] }));
+    cargarConfig();
+
+    // 1) ?id=...  2) borrador guardado en este dispositivo  3) revisión nueva
+    const idUrl = new URL(location.href).searchParams.get("id");
+    if (idUrl && RE_ID.test(idUrl)) await abrirPorId(idUrl);
+    if (!rev){
+      const ls = leerLocal();
+      let restaurado = false;
+      if (ls){
+        let fila = null;
+        try { fila = await cargarFila(ls.p.id); } catch(e){ fila = null; }
+        if (fila && (fila.estado === "FINALIZADA" || fila.autor_id !== miId)) limpiarLocal(ls.p.id);
+        else {
+          rev = revDesdeLocal(ls);
+          if (fila) rev.existe = true;
+          restaurado = true;
+        }
+      }
+      if (!rev) rev = nuevaRev();
+      sucio = false; ver++;
+      renderRevision();
+      if (restaurado){
+        setUrlId(rev.id);
+        sucio = true;
+        avisoOk("Recuperé un borrador sin terminar que tenías en este dispositivo.");
+        programarAuto();
+      }
+    }
+  } catch(e){
+    $("#cargando").hidden = true;
+    $("#sin-acceso").hidden = false;
+    $("#sin-acceso").insertBefore(h("p", { role: "alert", text: errTexto(e, "No se pudo abrir la pantalla.") }), $("#sin-acceso").firstChild);
+  }
+})();
+})();
+</script>
+</body>
+</html>

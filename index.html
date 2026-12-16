@@ -117,6 +117,12 @@ footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16
           <a class="card ext" href="https://lolivares284.github.io/ditalcar-callcenter-leads/" target="_blank" rel="noopener noreferrer"><strong>Gestión de leads <i aria-hidden="true">↗</i></strong><span>Call center BDC: asignación, contacto y ventas de leads. Se abre en otra pestaña.</span></a>
         </div>
       </section>
+      <section class="grupo" id="g-showroom" hidden>
+        <h3 class="sec">Procesos Showroom</h3>
+        <div class="grid">
+          <a class="card" href="ruta/"><strong>Ruta de Experiencia</strong><span>Revisión semanal del local, auditoría y resultados por sucursal.</span></a>
+        </div>
+      </section>
       <section class="grupo" id="g-admin" hidden>
         <h3 class="sec">Administración</h3>
         <div class="grid">
@@ -184,7 +190,9 @@ footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16
     const enArea = (lista) => todo || lista.some(a => areas.includes(a));
     // Devoluciones: áreas Administración y Comercial, o quien tenga un perfil asignado en el módulo.
     ocultar($("#c-devoluciones"), !(enArea(["ADMINISTRACION", "COMERCIAL"]) || tieneDev));
-    document.querySelectorAll("#procesos .grupo").forEach(g => { if (g.id === "g-admin") return; g.hidden = !g.querySelector(".card:not([hidden])"); });
+    let verRuta = false;
+    try { const { data } = await D.sb.rpc("dito_ruta_mi_acceso"); verRuta = !!(data && data.locales && data.locales.length); } catch(e){}
+    document.querySelectorAll("#procesos .grupo").forEach(g => { if (g.id === "g-admin") return; g.hidden = g.id === "g-showroom" ? !verRuta : !g.querySelector(".card:not([hidden])"); });
   }
 
   let recuperando = false;
