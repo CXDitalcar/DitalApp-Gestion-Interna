@@ -1,5 +1,5 @@
 -- =====================================================================
--- DitalApp-Supabase · 001 · Base: personas, administradores y Devoluciones
+-- DitalApp-Gestion-Interna · 001 · Base: personas, administradores y Devoluciones
 -- Se ejecuta UNA vez en Supabase › SQL Editor (proyecto compartido con las
 -- plataformas de Luis). Todo lleva prefijo dito_ y no toca ninguna tabla,
 -- función ni regla de las plataformas existentes.

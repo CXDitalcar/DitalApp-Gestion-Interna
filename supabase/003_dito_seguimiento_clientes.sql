@@ -1,5 +1,5 @@
 -- =====================================================================
--- DitalApp-Supabase · 003 · Seguimiento para clientes (sitio público aparte)
+-- DitalApp-Gestion-Interna · 003 · Seguimiento para clientes (sitio público aparte)
 -- El cliente entra SIN cuenta y SOLO con su N° de ticket. Por eso el ticket ya no es
 -- correlativo: lleva 8 caracteres al azar (DEV-2026-K7M4-X9Q2) y no se puede adivinar.
 -- La página pública no puede leer ninguna tabla: solo puede llamar a la función

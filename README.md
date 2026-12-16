@@ -1,4 +1,4 @@
-# DitalApp-Supabase
+# DitalApp · Gestión interna
 
 Portal de DitalApp publicado en GitHub Pages, con ingreso por Supabase (mismo correo y contraseña que Seguimiento Comercial y Call center BDC).
 

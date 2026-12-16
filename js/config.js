@@ -1,4 +1,4 @@
-// Configuración pública de DitalApp-Supabase.
+// Configuración pública de DitalApp-Gestion-Interna.
 // Solo la dirección del proyecto y la clave PÚBLICA (rol "anon"), la misma que ya usan
 // las plataformas de Luis. Lo que cada persona ve lo deciden las reglas (RLS) en Supabase.
 // La clave de servicio (service_role / secret) NUNCA va aquí ni en ningún archivo del repo.

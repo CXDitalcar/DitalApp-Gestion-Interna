@@ -1,4 +1,4 @@
-// Sesión compartida de DitalApp-Supabase: un solo cliente de Supabase para todas las páginas.
+// Sesión compartida de DitalApp-Gestion-Interna: un solo cliente de Supabase para todas las páginas.
 // Mismo correo y contraseña que las plataformas de Luis (mismo proyecto de Supabase).
 (function () {
   const cfg = window.DITO_CONFIG;
@@ -7,7 +7,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: "dito-sb-sesion" }
   });
 
-  // Raíz del sitio (funciona igual en GitHub Pages /DitalApp-Supabase/ y en una prueba local).
+  // Raíz del sitio (funciona igual en GitHub Pages /DitalApp-Gestion-Interna/ y en una prueba local).
   const raiz = (() => {
     const s = document.currentScript && document.currentScript.src;
     return s ? s.replace(/js\/sesion\.js(\?.*)?$/, "") : location.origin + "/";
