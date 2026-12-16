@@ -661,10 +661,12 @@ async function aplicar(id, fn, btn){
 /* En modo cuenta solo se guarda el id de la persona (uid); el nombre se resuelve al dibujar. */
 function autor(){ return cuentaActiva() ? { nombre: "", uid: S.me.id } : { nombre: S.u.nombre || "(sin nombre)" }; }
 function nuevaEntrada(accion){ const a = autor(); const e = { ts: ahoraISO(), perfil: perfilDef().label, nombre: a.nombre, accion }; if (a.uid) e.uid = a.uid; return e; }
+/* El N° de ticket no es correlativo: 8 caracteres al azar, porque el cliente consulta solo con ese número.
+   El servidor lo valida y, si hiciera falta, asigna otro. */
 function siguienteNumero(anio){
-  let max = 0;
-  for (const c of S.casos){ const m = /^DEV-(\d{4})-(\d+)$/.exec(c.numero); if (m && m[1] === String(anio)) max = Math.max(max, parseInt(m[2], 10)); }
-  return "DEV-" + anio + "-" + String(max + 1).padStart(3, "0");
+  const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; const b = new Uint8Array(8); crypto.getRandomValues(b);
+  let t = ""; for (const x of b) t += A[x % 32];
+  return "DEV-" + anio + "-" + t.slice(0,4) + "-" + t.slice(4);
 }
 async function crearCaso(datos, conCarga){
   if (guardando.has("nuevo")) return { error: "Hay un guardado en curso." };
@@ -1423,14 +1425,12 @@ function vistaDetalle(c){
     kv("Pago", c.pago ? fmtFecha(c.pago.fecha) + " · " + c.pago.medio + " · comprobante " + c.pago.comprobante : "Pendiente"),
     kv("Motivo del atraso", c.motivoAtraso || "Sin registrar"))));
   // Mensajes
-  // Seguimiento para el cliente: sitio público aparte; el cliente entra con el N° de ticket y este código.
-  { const cod = String(c.codigoCliente || ""); const codFmt = cod.length === 8 ? cod.slice(0,4) + "-" + cod.slice(4) : cod;
-    const url = (window.DITO_CONFIG && window.DITO_CONFIG.seguimientoUrl) || "";
-    root.append(bloque("Seguimiento para el cliente", cod ? [
-      h("dl", { class: "datos" }, kv("N° de ticket", c.numero), kv("Código de seguimiento", codFmt), kv("Dirección", url || "—")),
-      h("p", { class: "peq", text: "Entrégale al cliente el N° de ticket y el código. Con ambos puede ver el avance en la página de seguimiento, sin cuenta. No lo compartas con nadie más." }),
-      h("button", { type: "button", class: "btn chico", id: "btn-copiar-seg", text: "Copiar datos para el cliente", onclick: () => copiar("Puedes seguir tu devolución en " + url + "\nN° de ticket: " + c.numero + "\nCódigo de seguimiento: " + codFmt) })
-    ] : h("p", { class: "peq", text: "Este caso aún no tiene código de seguimiento." }))); }
+  // Seguimiento para el cliente: sitio público aparte; el cliente entra solo con su N° de ticket.
+  { const url = (window.DITO_CONFIG && window.DITO_CONFIG.seguimientoUrl) || ""; const enlace = url ? url + "?t=" + encodeURIComponent(c.numero) : "";
+    root.append(bloque("Seguimiento para el cliente",
+      h("dl", { class: "datos" }, kv("N° de ticket", c.numero), kv("Dirección", url || "—")),
+      h("p", { class: "peq", text: "Con este N° de ticket el cliente ve el avance en la página de seguimiento, sin cuenta. Entrégaselo solo al cliente: quien tenga el número puede ver el estado." }),
+      h("button", { type: "button", class: "btn chico", id: "btn-copiar-seg", text: "Copiar datos para el cliente", onclick: () => copiar("Puedes seguir tu devolución aquí: " + enlace + "\nN° de ticket: " + c.numero) }))); }
   root.append(bloque("Mensajes al cliente",
     h("p", { class: "peq", text: "Mínimo tres mensajes, siempre por escrito (correo o WhatsApp corporativo). Los textos entre corchetes se completan antes de enviar. La app no envía mensajes: copia el texto y envíalo por tu canal." }),
     borradores(c).map(m => mensajeUI(c, m))));
