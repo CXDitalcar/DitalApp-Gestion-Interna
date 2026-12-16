@@ -100,16 +100,29 @@ footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16
 
   <!-- Inicio -->
   <section id="v-inicio" hidden>
-    <div class="hero"><h2 id="saludo">Hola</h2><p class="sub">Elige qué quieres gestionar hoy.</p></div>
-    <h3 class="sec">Procesos administrativos</h3>
-    <div class="grid">
-      <a class="card" href="devoluciones/"><strong>Devoluciones por anulación</strong><span>Casos de devolución de dinero, plazos de 10 días hábiles y semáforo por perfil.</span></a>
-      <a class="card" id="c-dito" hidden><strong>DitalApp completa</strong><span>Solicitudes, contabilidad y más (servidor de la oficina).</span></a>
-    </div>
-    <h3 class="sec">Procesos de ventas</h3>
-    <div class="grid">
-      <a class="card ext" href="https://lolivares284.github.io/seguimiento-comercial/" target="_blank" rel="noopener noreferrer"><strong>Seguimiento Comercial <i aria-hidden="true">↗</i></strong><span>Ventas, créditos, seguros, tasaciones y leads por local. Se abre en otra pestaña.</span></a>
-      <a class="card ext" href="https://lolivares284.github.io/ditalcar-callcenter-leads/" target="_blank" rel="noopener noreferrer"><strong>Gestión de leads <i aria-hidden="true">↗</i></strong><span>Call center BDC: asignación, contacto y ventas de leads. Se abre en otra pestaña.</span></a>
+    <div class="hero"><h2 id="saludo">Hola</h2><p class="sub" id="sub">Elige qué quieres gestionar hoy.</p></div>
+    <div class="msg err" id="aviso" role="status" hidden></div>
+    <div id="procesos">
+      <section class="grupo">
+        <h3 class="sec">Procesos administrativos</h3>
+        <div class="grid">
+          <a class="card" id="c-devoluciones" href="devoluciones/"><strong>Devoluciones por anulación</strong><span>Casos de devolución de dinero, plazos de 10 días hábiles y semáforo por perfil.</span></a>
+          <a class="card" id="c-dito" hidden><strong>DitalApp completa</strong><span>Solicitudes, contabilidad y más (servidor de la oficina).</span></a>
+        </div>
+      </section>
+      <section class="grupo">
+        <h3 class="sec">Procesos de ventas</h3>
+        <div class="grid">
+          <a class="card ext" href="https://lolivares284.github.io/seguimiento-comercial/" target="_blank" rel="noopener noreferrer"><strong>Seguimiento Comercial <i aria-hidden="true">↗</i></strong><span>Ventas, créditos, seguros, tasaciones y leads por local. Se abre en otra pestaña.</span></a>
+          <a class="card ext" href="https://lolivares284.github.io/ditalcar-callcenter-leads/" target="_blank" rel="noopener noreferrer"><strong>Gestión de leads <i aria-hidden="true">↗</i></strong><span>Call center BDC: asignación, contacto y ventas de leads. Se abre en otra pestaña.</span></a>
+        </div>
+      </section>
+      <section class="grupo" id="g-admin" hidden>
+        <h3 class="sec">Administración</h3>
+        <div class="grid">
+          <a class="card" href="admin/"><strong>Usuarios, cargos y áreas</strong><span>Agregar personas, asignar cargo y locales, reemplazar un correo y definir qué área ve cada cargo.</span></a>
+        </div>
+      </section>
     </div>
     <p class="nota" id="nota-nuc">Las demás pantallas de DitalApp (solicitudes, ventas, contabilidad) se suman aquí cuando el servidor de la oficina quede en línea.</p>
   </section>
@@ -131,11 +144,47 @@ footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16
     await D.registrarPersona(session.user);
     let nombre = D.nombreDesdeCorreo(session.user.email);
     try { const { data } = await D.sb.from("dito_personas").select("nombre").eq("id", session.user.id).maybeSingle(); if (data && data.nombre) nombre = data.nombre; } catch(e){}
+    const p = await D.miPerfil();
+    if (p && p.registrado && p.nombre) nombre = p.nombre;
     $("#saludo").textContent = "Hola, " + nombre.split(" ")[0];
+    await aplicarPerfil(p, session);
     const volver = new URLSearchParams(location.search).get("volver");
     // Solo se vuelve a páginas de este mismo sitio.
     if (volver && volver.startsWith("/") && !volver.startsWith("//")) { location.replace(volver); return; }
     ver("#v-inicio");
+  }
+
+  // Qué ve cada persona. Lo que no le corresponde no aparece, ni como título.
+  // (Los datos de cada proceso los filtra además Supabase; esto solo ordena el inicio.)
+  async function aplicarPerfil(p, session){
+    const aviso = $("#aviso"), ocultar = (el, si) => { if (el) el.hidden = !!si; };
+    aviso.hidden = true; $("#procesos").hidden = false; $("#g-admin").hidden = true;
+    if (!p){ ocultar($("#g-admin"), !(await D.esAdmin())); return; }   // base de usuarios aún no creada: se muestra como antes
+    ocultar($("#g-admin"), !p.admin);
+    if (p.registrado && p.activo === false && !p.admin){
+      $("#procesos").hidden = true; $("#nota-nuc").hidden = true;
+      aviso.textContent = "Tu acceso está desactivado. Si crees que es un error, escribe a Experiencia de Clientes."; aviso.hidden = false; return;
+    }
+    const sinRol = !p.admin && (!p.registrado || !p.cargo);
+    // Proceso asignado directamente por un administrador (perfil en Devoluciones): se ve aunque falte el cargo.
+    let tieneDev = false;
+    if (!p.admin){ try { const { data } = await D.sb.from("dito_dev_equipo").select("id").eq("id", session.user.id).maybeSingle(); tieneDev = !!data; } catch(e){} }
+    if (sinRol && tieneDev){
+      document.querySelectorAll("#procesos .grupo").forEach(g => g.hidden = !g.querySelector("#c-devoluciones")); $("#nota-nuc").hidden = true;
+      $("#sub").textContent = "Tu cuenta aún no tiene un rol asignado.";
+      aviso.textContent = "Ves solo el proceso que tienes asignado. Para ver el resto, pídele a Experiencia de Clientes que te asigne un cargo."; aviso.hidden = false; return;
+    }
+    if (sinRol){
+      document.querySelectorAll("#procesos .grupo").forEach(g => g.hidden = true); $("#nota-nuc").hidden = true;
+      $("#sub").textContent = "Tu cuenta aún no tiene un rol asignado.";
+      aviso.textContent = "Todavía no tienes un cargo asignado en DitalApp, por eso no ves ningún proceso. Pídele a Experiencia de Clientes que te lo asigne."; aviso.hidden = false; return;
+    }
+    $("#sub").textContent = [p.cargo_nombre, (p.locales || []).join(" · ")].filter(Boolean).join(" — ") || "Elige qué quieres gestionar hoy.";
+    const todo = p.admin || p.ve_todo, areas = p.areas || [];
+    const enArea = (lista) => todo || lista.some(a => areas.includes(a));
+    // Devoluciones: áreas Administración y Comercial, o quien tenga un perfil asignado en el módulo.
+    ocultar($("#c-devoluciones"), !(enArea(["ADMINISTRACION", "COMERCIAL"]) || tieneDev));
+    document.querySelectorAll("#procesos .grupo").forEach(g => { if (g.id === "g-admin") return; g.hidden = !g.querySelector(".card:not([hidden])"); });
   }
 
   let recuperando = false;

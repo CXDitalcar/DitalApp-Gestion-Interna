@@ -49,7 +49,13 @@
     catch (e) { return false; }
   }
 
+  // Ficha de la persona en la nómina (cargo, locales, áreas). null si la base de usuarios aún no existe.
+  async function miPerfil() {
+    try { const { data, error } = await sb.rpc("dito_mi_perfil"); return error ? null : (data || null); }
+    catch (e) { return null; }
+  }
+
   async function salir() { await sb.auth.signOut(); location.replace(raiz); }
 
-  window.DITO = { sb, raiz, sesionActual, exigirSesion, registrarPersona, esAdmin, salir, nombreDesdeCorreo };
+  window.DITO = { sb, raiz, sesionActual, exigirSesion, registrarPersona, esAdmin, miPerfil, salir, nombreDesdeCorreo };
 })();

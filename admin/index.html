@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Administración · DitalApp</title>
+<link rel="icon" href="../isotipo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#9D202F;--negro:#1E1E1E;--burdeos:#28090A;--crema:#FFFEF1;--arena:#CAC59D;--tierra:#B7997B;--borde:#D9D3B0;--suave:#F8F5E0;--texto2:#5C564A}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--crema);color:var(--negro);font:400 15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Montserrat,Inter,system-ui,sans-serif;font-weight:600;line-height:1.25}
+a{color:inherit}
+.top{background:var(--burdeos);color:var(--crema)}
+.top-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.marca{display:flex;align-items:center;gap:14px;min-width:0}
+.marca img{height:26px;display:block}
+.marca span{font:600 .95rem Montserrat,sans-serif;padding-left:14px;border-left:1px solid rgba(255,254,241,.35);white-space:nowrap}
+.top-acc{display:flex;align-items:center;gap:8px}
+.top .btn{border-color:rgba(255,254,241,.45);color:var(--crema);min-height:36px;padding:0 14px;display:inline-flex;align-items:center;text-decoration:none}
+.top .btn:hover{border-color:var(--crema);background:rgba(255,254,241,.08)}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--tierra);background:transparent;color:var(--negro);font:600 .95rem Inter,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--rojo)}
+.btn.pri{background:var(--rojo);border-color:var(--rojo);color:var(--crema)}
+.btn.pri:hover{background:#85192a}
+.btn.chico{min-height:38px;padding:0 12px;font-size:.88rem}
+.btn:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:30px 20px 56px}
+h1{font-size:1.7rem;margin:0 0 4px}
+.sub{color:var(--texto2);margin:0 0 18px}
+label{display:block;font-size:.88rem;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=search],select,textarea{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--tierra);background:#fff;color:var(--negro);padding:0 13px;font:inherit}
+textarea{padding:10px 13px;min-height:150px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+input[readonly]{background:var(--suave);color:var(--texto2)}
+label.chk{display:flex;align-items:center;gap:9px;font-weight:400;font-size:.92rem;margin:0;min-height:36px;cursor:pointer}
+input[type=checkbox]{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--rojo)}
+fieldset{border:1px solid var(--borde);border-radius:12px;margin:16px 0 0;padding:6px 14px 12px;min-width:0}
+legend{font-size:.88rem;font-weight:600;padding:0 6px}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:0 14px}
+.ayuda{color:var(--texto2);font-size:.85rem;margin:4px 0 0}
+.msg{margin-top:14px;font-size:.92rem;border-radius:10px;padding:10px 12px}
+.msg.err{background:#fbe9e9;border:1px solid var(--rojo);color:#6d1520}
+.msg.ok{background:#eaf4ec;border:1px solid #2E7D4F;color:#1d5133}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--borde);margin:18px 0}
+.tab{min-height:44px;padding:0 16px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;font:600 .95rem Montserrat,Inter,sans-serif;color:var(--texto2);cursor:pointer}
+.tab[aria-selected=true]{background:#fff;border-color:var(--borde);color:var(--rojo);box-shadow:inset 0 3px 0 var(--rojo)}
+.barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.barra .buscar{flex:1 1 240px;min-width:0}
+.barra .buscar input{margin:0}
+.filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filtros button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--tierra);background:#fff;font:500 .88rem Inter,sans-serif;cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--burdeos);border-color:var(--burdeos);color:var(--crema)}
+.cuenta{color:var(--texto2);font-size:.85rem;margin:0 0 10px}
+.tabla{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--borde);border-radius:14px;overflow:hidden}
+.tabla th{background:var(--suave);text-align:left;font:600 .82rem Inter,sans-serif;color:var(--texto2);padding:10px 12px;border-bottom:1px solid var(--borde)}
+.tabla td{padding:10px 12px;border-bottom:1px solid var(--borde);vertical-align:top}
+.tabla tbody tr:last-child td{border-bottom:0}
+.tabla td.c,.tabla th.c{text-align:center}
+.acciones{display:flex;gap:6px;flex-wrap:wrap}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;border-radius:999px;padding:1px 10px;border:1px solid var(--borde);background:var(--suave);color:var(--texto2)}
+.tag.rojo{background:#fbe9e9;border-color:var(--rojo);color:#6d1520}
+.tag.ok{background:#eaf4ec;border-color:#2E7D4F;color:#1d5133}
+.peq{display:block;color:var(--texto2);font-size:.82rem}
+.vacio{background:#fff;border:1px dashed var(--borde);border-radius:14px;padding:22px;text-align:center;color:var(--texto2)}
+.estado{font-size:.85rem;color:#1d5133}
+dialog{border:1px solid var(--borde);border-radius:16px;background:var(--crema);color:var(--negro);padding:0;width:calc(100% - 24px);max-width:680px;max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(40,9,10,.55)}
+.dlg{padding:22px 22px 20px}
+.dlg h2{margin:0 0 4px;font-size:1.25rem}
+.fila{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:20px}
+.lista{margin:8px 0 0;padding-left:20px}
+.lista li{margin:2px 0}
+.prev{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:12px 14px;margin-top:14px}
+.prev h3{margin:0 0 6px;font-size:1rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16px 20px;font:600 .9rem Montserrat,sans-serif}
+[hidden]{display:none!important}
+@media (max-width:760px){
+  .tabla,.tabla tbody,.tabla tr,.tabla td{display:block;width:100%}
+  .tabla{background:transparent;border:0;border-radius:0;overflow:visible}
+  .tabla thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tabla tr{background:#fff;border:1px solid var(--borde);border-radius:14px;margin-bottom:12px;padding:8px 14px}
+  .tabla td,.tabla td.c{padding:6px 0;border:0;display:flex;gap:10px;align-items:flex-start;text-align:left}
+  .tabla td::before{content:attr(data-label);flex:0 0 92px;font-weight:600;font-size:.82rem;color:var(--texto2);padding-top:2px}
+  .tabla td .v{min-width:0;flex:1}
+}
+@media (max-width:620px){.marca span{display:none}h1{font-size:1.4rem}main{padding:22px 14px 44px}.dlg{padding:18px 16px 16px}.tab{padding:0 11px;font-size:.88rem}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/sesion.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="marca"><img src="../assets/logo-texto-crema-hires.png" alt="DITALCAR"><span>Administración</span></div>
+    <div class="top-acc">
+      <a class="btn" href="../">← Inicio</a>
+      <button class="btn" type="button" id="b-salir">Salir</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p id="cargando" role="status">Cargando…</p>
+
+  <section id="no-admin" hidden>
+    <p>Esta pantalla es solo para administradores.</p>
+    <p><a href="../">← Volver</a></p>
+  </section>
+
+  <section id="app" hidden>
+    <h1>Administración de usuarios</h1>
+    <p class="sub">Quién entra a DitalApp, con qué cargo y qué locales ve.</p>
+
+    <div class="msg err" id="m-err" role="alert" hidden></div>
+    <div class="msg ok" id="m-ok" role="status" hidden></div>
+
+    <div class="tabs" role="tablist" aria-label="Secciones">
+      <button class="tab" role="tab" id="t-usuarios" aria-controls="p-usuarios" aria-selected="true" type="button">Usuarios</button>
+      <button class="tab" role="tab" id="t-cuentas" aria-controls="p-cuentas" aria-selected="false" tabindex="-1" type="button">Cuentas sin rol</button>
+      <button class="tab" role="tab" id="t-cargos" aria-controls="p-cargos" aria-selected="false" tabindex="-1" type="button">Cargos y áreas</button>
+    </div>
+
+    <!-- 1. Usuarios -->
+    <div role="tabpanel" id="p-usuarios" aria-labelledby="t-usuarios">
+      <div class="barra">
+        <div class="buscar">
+          <label class="sr" for="buscar">Buscar por nombre o correo</label>
+          <input type="search" id="buscar" placeholder="Buscar por nombre o correo" autocomplete="off">
+        </div>
+        <button class="btn pri" type="button" id="b-agregar">Agregar usuario</button>
+        <button class="btn" type="button" id="b-importar">Importar desde Excel</button>
+      </div>
+      <div class="filtros" role="group" aria-label="Filtrar usuarios" id="filtros"></div>
+      <p class="cuenta" id="cuenta" role="status"></p>
+      <div id="lista-usuarios"></div>
+    </div>
+
+    <!-- 2. Cuentas sin rol -->
+    <div role="tabpanel" id="p-cuentas" aria-labelledby="t-cuentas" hidden>
+      <p class="sub">Personas que ya ingresaron pero no tienen cargo: no ven ningún proceso hasta que se les asigne.</p>
+      <div id="lista-cuentas"></div>
+    </div>
+
+    <!-- 3. Cargos y áreas -->
+    <div role="tabpanel" id="p-cargos" aria-labelledby="t-cargos" hidden>
+      <p class="sub">Un cargo puede pertenecer a más de un área.</p>
+      <div id="lista-cargos"></div>
+    </div>
+  </section>
+</main>
+
+<!-- Formulario de usuario (alta y edición) -->
+<dialog id="d-usuario" aria-labelledby="fu-titulo">
+  <form class="dlg" id="f-usuario" novalidate>
+    <h2 id="fu-titulo">Agregar usuario</h2>
+    <p class="ayuda" id="fu-sello" hidden></p>
+    <label for="fu-nombre">Nombre</label>
+    <input type="text" id="fu-nombre" autocomplete="off" required>
+    <label for="fu-email">Correo</label>
+    <input type="email" id="fu-email" placeholder="nombre@ditalcar.cl" autocomplete="off" aria-describedby="fu-email-ayuda" required>
+    <p class="ayuda" id="fu-email-ayuda" hidden>Para cambiarlo usa Reemplazar correo.</p>
+    <label for="fu-cargo">Cargo</label>
+    <select id="fu-cargo"></select>
+    <label for="fu-alcance">Alcance</label>
+    <select id="fu-alcance"></select>
+    <fieldset><legend>Locales</legend><div class="checks" id="fu-locales"></div></fieldset>
+    <fieldset><legend>Marcas</legend><div class="checks" id="fu-marcas"></div></fieldset>
+    <fieldset>
+      <legend>Áreas</legend>
+      <label class="chk"><input type="checkbox" id="fu-areas-cargo" checked> Usar las del cargo</label>
+      <div class="checks" id="fu-areas" hidden></div>
+    </fieldset>
+    <label class="chk" style="margin-top:16px"><input type="checkbox" id="fu-activo" checked> Activo</label>
+    <p class="ayuda">No se borra a nadie: se desactiva o se reemplaza.</p>
+    <div class="msg err" id="fu-err" role="alert" hidden></div>
+    <div class="fila">
+      <button class="btn" type="button" id="fu-cancelar">Cancelar</button>
+      <button class="btn pri" type="submit" id="fu-guardar">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Reemplazar correo -->
+<dialog id="d-reemplazo" aria-labelledby="fr-titulo">
+  <form class="dlg" id="f-reemplazo" novalidate>
+    <h2 id="fr-titulo">Reemplazar correo</h2>
+    <p class="ayuda">La persona nueva hereda cargo, locales, procesos asignados e historial.</p>
+    <p id="fr-actual"></p>
+    <label for="fr-email">Correo nuevo</label>
+    <input type="email" id="fr-email" placeholder="nombre@ditalcar.cl" autocomplete="off" required>
+    <label for="fr-nombre">Nombre nuevo (opcional)</label>
+    <input type="text" id="fr-nombre" autocomplete="off">
+    <div class="prev">
+      <h3>Correos anteriores de esta ficha</h3>
+      <div id="fr-historial" role="status">Cargando…</div>
+    </div>
+    <div class="msg err" id="fr-err" role="alert" hidden></div>
+    <div class="fila">
+      <button class="btn" type="button" id="fr-cancelar">Cancelar</button>
+      <button class="btn pri" type="submit" id="fr-guardar">Reemplazar correo</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Importar desde Excel -->
+<dialog id="d-importar" aria-labelledby="fi-titulo">
+  <form class="dlg" id="f-importar" novalidate>
+    <h2 id="fi-titulo">Importar desde Excel</h2>
+    <p class="ayuda">Copia las filas en Excel y pégalas aquí. La primera fila son los encabezados: correo, nombre, cargo, local(es), marcas, alcance. Basta con la columna de correo.</p>
+    <label for="fi-texto">Filas copiadas de Excel</label>
+    <textarea id="fi-texto" spellcheck="false" placeholder="correo&#9;nombre&#9;cargo&#9;locales"></textarea>
+    <div id="fi-prev" hidden></div>
+    <div class="msg err" id="fi-err" role="alert" hidden></div>
+    <div class="fila">
+      <button class="btn" type="button" id="fi-cancelar">Cancelar</button>
+      <button class="btn" type="button" id="fi-revisar">Revisar</button>
+      <button class="btn pri" type="submit" id="fi-confirmar" disabled>Confirmar e importar</button>
+    </div>
+  </form>
+</dialog>
+
+<footer>Experiencia que te lleva lejos</footer>
+
+<script>
+(function(){
+"use strict";
+const D = window.DITO;
+const $ = (s, r) => (r || document).querySelector(s);
+
+const LOCALES = ["Cantagallo","Chery Norte","Geely Norte","Chery Alameda","Geely Alameda","Stellantis Nueva Tobalaba","KGM-JMC Nueva Tobalaba","Seminuevos Nueva Tobalaba","BYD Nueva Tobalaba","Chery-MMC Tobalaba","Geely Tobalaba","Chery-Renault Vespucio","Seminuevos Florida","Geely Florida","Chery Florida","Stellantis Costanera","Astara Costanera","Geely Costanera"];
+const MARCAS = ["Fiat","Jeep","RAM","Peugeot","Citroën","Leapmotor","Chery","Mitsubishi","Renault","Nissan","JMC","KGM","GAC","Geely","BYD"];
+const AREAS = [["ADMINISTRACION","Administración"],["VENTAS","Ventas"],["COMERCIAL","Comercial"]];
+const ALCANCES = [["LOCAL","Local"],["MULTILOCAL","Multilocal"],["MARCA","Marca"],["ZONA","Zona"],["RED","Red"]];
+const RE_CORREO = /^[^@\s]+@ditalcar\.cl$/;
+const ALIAS = {
+  VENDEDOR:["vendedor","ejecutivodeventas","ejecutivoventas","ejecutivocomercial"],
+  JEFATURA_LOCAL:["jefedesucursal","jefesucursal","jefaturasucursal","jefaturadesucursal","jefaturalocal"],
+  JEFATURA_MARCA:["jefaturamarca"],
+  JEFATURA_ZONAL:["jefaturazonal"],
+  GERENCIA_MARCA:["gerentemarca","gerenciademarca","gerenciamarca"],
+  GERENCIA_VENTAS:["gerenciaventas","gerenciadeventas"],
+  JEFATURA_OPERACIONES_COMERCIALES:["jefaturaoperacionescomerciales","operacionescomerciales"],
+  JEFATURA_ADMINISTRACION:["jefaturaadministracion"],
+  GERENCIA_ADMINISTRACION:["gerenciaadministracion"],
+  GERENCIA_COMERCIAL:["gerenciacomercial"],
+  JEFATURA_MARKETING:["jefaturamarketing","marketing"],
+  EXPERIENCIA_CLIENTES:["experiencia","experienciadeclientes","experienciaclientes"],
+  PROJECT_MANAGER:["projectmanager","pm"],
+  ASISTENTE_GERENCIA:["asistentegerencia","asistentedegerencia"],
+  ADMINISTRATIVO:["administrativo","administracion"],
+  ASISTENTE_JUNIOR:["junior","asistentejunior"],
+  EQUIPO_COMERCIAL:["equipocomercial"],
+  GERENCIA_GENERAL:["gerenciageneral"]
+};
+const MAPA_ALIAS = {};
+Object.keys(ALIAS).forEach(cod => ALIAS[cod].forEach(a => { MAPA_ALIAS[a] = cod; }));
+
+let cargos = [], usuarios = [], personas = [];
+let filtro = "todos";
+let editando = null;      // usuario en edición (null = alta)
+let reemplazando = null;  // usuario en reemplazo
+let importacion = null;   // resultado de la vista previa
+
+// ---------- utilidades ----------
+function norm(s){ return String(s == null ? "" : s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+function h(tag, attrs){
+  const e = document.createElement(tag);
+  if (attrs) Object.keys(attrs).forEach(k => {
+    const v = attrs[k];
+    if (v === false || v == null) return;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.slice(0,2) === "on") e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  });
+  for (let i = 2; i < arguments.length; i++){
+    const c = arguments[i];
+    if (c == null || c === false) continue;
+    if (Array.isArray(c)) c.forEach(x => e.appendChild(x));
+    else e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  }
+  return e;
+}
+function vaciar(n){ while (n.firstChild) n.removeChild(n.firstChild); }
+function setMsg(el, texto){ el.textContent = texto || ""; el.hidden = !texto; }
+function errTexto(e, defecto){
+  if (e && e.code === "23505") return "Ya existe un usuario con ese correo.";
+  return (e && e.message) ? e.message : defecto;
+}
+let tOk = null;
+function avisoOk(t){ setMsg($("#m-ok"), t); clearTimeout(tOk); if (t) tOk = setTimeout(() => setMsg($("#m-ok"), ""), 6000); }
+function avisoErr(t){ setMsg($("#m-err"), t); }
+async function ocupado(btn, texto, fn){
+  const t = btn.textContent;
+  btn.disabled = true; btn.setAttribute("aria-busy", "true"); btn.textContent = texto;
+  try { return await fn(); }
+  finally { btn.disabled = false; btn.removeAttribute("aria-busy"); btn.textContent = t; }
+}
+function fmtFecha(iso){
+  try { return new Date(iso).toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" }); } catch(e){ return String(iso || ""); }
+}
+function nombreCargo(cod){ const c = cargos.find(x => x.codigo === cod); return c ? c.nombre : cod; }
+
+function llenarChecks(cont, opciones, marcados){
+  vaciar(cont);
+  const sel = marcados || [];
+  const extra = sel.filter(v => !opciones.some(o => o[0] === v));
+  opciones.concat(extra.map(v => [v, v + " (fuera de la lista)"])).forEach(o => {
+    const i = h("input", { type: "checkbox", value: o[0] });
+    i.checked = sel.indexOf(o[0]) >= 0;
+    cont.appendChild(h("label", { class: "chk" }, i, h("span", { text: o[1] })));
+  });
+}
+function leerChecks(cont){ return Array.prototype.map.call(cont.querySelectorAll("input:checked"), i => i.value); }
+function opc(lista){ return lista.map(v => [v, v]); }
+function celda(etiqueta, clase){
+  const v = h("div", { class: "v" });
+  for (let i = 2; i < arguments.length; i++){ const c = arguments[i]; if (c != null && c !== false) v.appendChild(typeof c === "string" ? document.createTextNode(c) : c); }
+  return h("td", { "data-label": etiqueta, class: clase || false }, v);
+}
+
+// ---------- carga de datos ----------
+async function cargarCargos(){
+  const { data, error } = await D.sb.from("dito_cargos").select("codigo,nombre,areas,ve_todo,orden").order("orden", { ascending: true });
+  if (error) throw error;
+  cargos = data || [];
+}
+async function cargarUsuarios(){
+  const { data, error } = await D.sb.from("dito_usuarios").select("id,email,nombre,cargo,cargo_texto,locales,marcas,alcance,areas,activo,auth_id,actualizado,actualizado_por").order("nombre", { ascending: true });
+  if (error) throw error;
+  usuarios = data || [];
+}
+async function cargarPersonas(){
+  const { data, error } = await D.sb.from("dito_personas").select("id,email,nombre").order("nombre", { ascending: true });
+  if (error) throw error;
+  personas = data || [];
+}
+async function recargar(){
+  try {
+    await Promise.all([cargarCargos(), cargarUsuarios(), cargarPersonas()]);
+    avisoErr("");
+  } catch(e){ avisoErr("No se pudieron cargar los datos. " + errTexto(e, "Intenta de nuevo.")); }
+  renderTodo();
+}
+function renderTodo(){ renderUsuarios(); renderCuentas(); renderCargos(); }
+
+// ---------- pestañas ----------
+const TABS = ["usuarios","cuentas","cargos"];
+function activarTab(n, foco){
+  TABS.forEach(t => {
+    const sel = t === n;
+    const b = $("#t-" + t);
+    b.setAttribute("aria-selected", sel ? "true" : "false");
+    b.tabIndex = sel ? 0 : -1;
+    $("#p-" + t).hidden = !sel;
+    if (sel && foco) b.focus();
+  });
+}
+TABS.forEach((t, i) => {
+  const b = $("#t-" + t);
+  b.addEventListener("click", () => activarTab(t));
+  b.addEventListener("keydown", ev => {
+    let j = null;
+    if (ev.key === "ArrowRight") j = (i + 1) % TABS.length;
+    else if (ev.key === "ArrowLeft") j = (i + TABS.length - 1) % TABS.length;
+    else if (ev.key === "Home") j = 0;
+    else if (ev.key === "End") j = TABS.length - 1;
+    if (j !== null){ ev.preventDefault(); activarTab(TABS[j], true); }
+  });
+});
+
+// ---------- Usuarios: lista ----------
+const FILTROS = [["todos","Todos"],["sinrol","Sin rol"],["inactivos","Inactivos"],["nuevos","Aún no ingresan"]];
+function dibujarFiltros(){
+  const c = $("#filtros"); vaciar(c);
+  FILTROS.forEach(f => c.appendChild(h("button", { type: "button", "aria-pressed": filtro === f[0] ? "true" : "false", text: f[1], onclick: () => { filtro = f[0]; dibujarFiltros(); renderUsuarios(); } })));
+}
+function usuariosFiltrados(){
+  const q = norm($("#buscar").value);
+  return usuarios.filter(u => {
+    if (filtro === "sinrol" && u.cargo) return false;
+    if (filtro === "inactivos" && u.activo) return false;
+    if (filtro === "nuevos" && u.auth_id) return false;
+    if (q && norm(u.nombre).indexOf(q) < 0 && norm(u.email).indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function renderUsuarios(){
+  const cont = $("#lista-usuarios"); vaciar(cont);
+  const lista = usuariosFiltrados();
+  $("#cuenta").textContent = lista.length + " de " + usuarios.length + " usuarios";
+  if (!lista.length){ cont.appendChild(h("div", { class: "vacio", text: usuarios.length ? "No hay usuarios con ese filtro." : "Aún no hay usuarios." })); return; }
+  const tbody = h("tbody");
+  lista.forEach(u => {
+    const cargoV = u.cargo
+      ? h("span", { text: nombreCargo(u.cargo) })
+      : h("span", null, h("span", { class: "tag rojo", text: "Sin rol asignado" }), u.cargo_texto ? h("span", { class: "peq", text: "Dice: " + u.cargo_texto }) : null);
+    const estadoV = h("span", null,
+      h("span", { class: "tag " + (u.activo ? "ok" : ""), text: u.activo ? "Activo" : "Inactivo" }),
+      u.auth_id ? null : h("span", { class: "peq", text: "Aún no ha ingresado" }));
+    tbody.appendChild(h("tr", null,
+      celda("Nombre", false, u.nombre || "(sin nombre)"),
+      celda("Correo", false, u.email),
+      celda("Cargo", false, cargoV),
+      celda("Locales", false, (u.locales && u.locales.length) ? u.locales.join(", ") : "—"),
+      celda("Estado", false, estadoV),
+      celda("Acciones", false,
+        h("div", { class: "acciones" },
+          h("button", { class: "btn chico", type: "button", text: "Editar", "aria-label": "Editar a " + (u.nombre || u.email), onclick: () => abrirUsuario(u) }),
+          h("button", { class: "btn chico", type: "button", text: "Reemplazar correo", "aria-label": "Reemplazar correo de " + (u.nombre || u.email), onclick: () => abrirReemplazo(u) })))
+    ));
+  });
+  cont.appendChild(h("table", { class: "tabla", "aria-label": "Usuarios" },
+    h("thead", null, h("tr", null, ["Nombre","Correo","Cargo","Locales","Estado","Acciones"].map(t => h("th", { scope: "col", text: t })))),
+    tbody));
+}
+
+// ---------- Cuentas sin rol ----------
+function renderCuentas(){
+  const cont = $("#lista-cuentas"); vaciar(cont);
+  const conFicha = new Set(usuarios.map(u => String(u.email || "").toLowerCase()));
+  const sin = personas.filter(p => !conFicha.has(String(p.email || "").toLowerCase()));
+  $("#t-cuentas").textContent = "Cuentas sin rol" + (sin.length ? " (" + sin.length + ")" : "");
+  if (!sin.length){ cont.appendChild(h("div", { class: "vacio", text: "No hay cuentas sin rol. Todas las personas que ingresaron tienen ficha." })); return; }
+  const tbody = h("tbody");
+  sin.forEach(p => tbody.appendChild(h("tr", null,
+    celda("Nombre", false, p.nombre || "(sin nombre)"),
+    celda("Correo", false, p.email),
+    celda("Acciones", false, h("button", { class: "btn chico", type: "button", text: "Asignar", "aria-label": "Asignar cargo a " + (p.nombre || p.email), onclick: () => abrirUsuario(null, { nombre: p.nombre || "", email: p.email || "" }) }))
+  )));
+  cont.appendChild(h("table", { class: "tabla", "aria-label": "Cuentas sin rol asignado" },
+    h("thead", null, h("tr", null, ["Nombre","Correo","Acciones"].map(t => h("th", { scope: "col", text: t })))), tbody));
+}
+
+// ---------- Cargos y áreas ----------
+function renderCargos(){
+  const cont = $("#lista-cargos"); vaciar(cont);
+  if (!cargos.length){ cont.appendChild(h("div", { class: "vacio", text: "No hay cargos para mostrar." })); return; }
+  const tbody = h("tbody");
+  cargos.forEach(c => {
+    const estado = h("span", { class: "estado", role: "status" });
+    const checks = [];
+    const fila = h("tr");
+    fila.appendChild(celda("Cargo", false, c.nombre));
+    AREAS.forEach(a => {
+      const i = h("input", { type: "checkbox", value: a[0], "aria-label": c.nombre + ": " + a[1] });
+      i.checked = (c.areas || []).indexOf(a[0]) >= 0;
+      checks.push(i); fila.appendChild(celda(a[1], "c", i));
+    });
+    const vt = h("input", { type: "checkbox", "aria-label": c.nombre + ": Ve todas las áreas" });
+    vt.checked = !!c.ve_todo; checks.push(vt);
+    fila.appendChild(celda("Ve todas las áreas", "c", vt));
+    fila.appendChild(celda("Estado", false, estado));
+    const alCambiar = async () => {
+      const areas = checks.slice(0, AREAS.length).filter(i => i.checked).map(i => i.value);
+      const ve_todo = vt.checked;
+      checks.forEach(i => { i.disabled = true; });
+      estado.textContent = "Guardando…";
+      const { error } = await D.sb.from("dito_cargos").update({ areas, ve_todo }).eq("codigo", c.codigo);
+      if (error){
+        checks.slice(0, AREAS.length).forEach(i => { i.checked = (c.areas || []).indexOf(i.value) >= 0; });
+        vt.checked = !!c.ve_todo;
+        estado.textContent = "";
+        avisoErr("No se guardó el cargo «" + c.nombre + "». " + errTexto(error, "Intenta de nuevo."));
+      } else {
+        c.areas = areas; c.ve_todo = ve_todo;
+        avisoErr(""); estado.textContent = "Guardado";
+      }
+      checks.forEach(i => { i.disabled = false; });
+    };
+    checks.forEach(i => i.addEventListener("change", alCambiar));
+    tbody.appendChild(fila);
+  });
+  cont.appendChild(h("table", { class: "tabla", "aria-label": "Cargos y áreas" },
+    h("thead", null, h("tr", null,
+      h("th", { scope: "col", text: "Cargo" }),
+      AREAS.map(a => h("th", { scope: "col", class: "c", text: a[1] })),
+      h("th", { scope: "col", class: "c", text: "Ve todas las áreas" }),
+      h("th", { scope: "col", text: "Estado" }))), tbody));
+}
+
+// ---------- Formulario de usuario ----------
+function abrirUsuario(u, previo){
+  editando = u || null;
+  setMsg($("#fu-err"), "");
+  $("#fu-titulo").textContent = u ? "Editar usuario" : "Agregar usuario";
+  const sello = $("#fu-sello");
+  if (u && u.actualizado){ sello.textContent = "Última modificación: " + fmtFecha(u.actualizado) + (u.actualizado_por ? " por " + u.actualizado_por : ""); sello.hidden = false; }
+  else sello.hidden = true;
+  $("#fu-nombre").value = u ? (u.nombre || "") : ((previo && previo.nombre) || "");
+  const em = $("#fu-email");
+  em.value = u ? u.email : ((previo && previo.email) || "");
+  em.readOnly = !!u;
+  $("#fu-email-ayuda").hidden = !u;
+  const sc = $("#fu-cargo"); vaciar(sc);
+  sc.appendChild(h("option", { value: "", text: "Sin rol asignado" }));
+  cargos.forEach(c => sc.appendChild(h("option", { value: c.codigo, text: c.nombre })));
+  sc.value = u && u.cargo ? u.cargo : "";
+  const sa = $("#fu-alcance"); vaciar(sa);
+  ALCANCES.forEach(a => sa.appendChild(h("option", { value: a[0], text: a[1] })));
+  sa.value = u ? u.alcance : "LOCAL";
+  llenarChecks($("#fu-locales"), opc(LOCALES), u ? u.locales : []);
+  llenarChecks($("#fu-marcas"), opc(MARCAS), u ? u.marcas : []);
+  const usarCargo = !u || u.areas == null;
+  $("#fu-areas-cargo").checked = usarCargo;
+  llenarChecks($("#fu-areas"), AREAS, usarCargo ? [] : u.areas);
+  $("#fu-areas").hidden = usarCargo;
+  $("#fu-activo").checked = u ? !!u.activo : true;
+  $("#d-usuario").showModal();
+  (previo && previo.email ? $("#fu-cargo") : $("#fu-nombre")).focus();
+}
+$("#fu-areas-cargo").addEventListener("change", e => { $("#fu-areas").hidden = e.target.checked; });
+$("#fu-cancelar").addEventListener("click", () => $("#d-usuario").close());
+$("#b-agregar").addEventListener("click", () => abrirUsuario(null));
+
+$("#f-usuario").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const err = $("#fu-err"); setMsg(err, "");
+  const nombre = $("#fu-nombre").value.trim();
+  const email = $("#fu-email").value.trim().toLowerCase();
+  if (!nombre){ setMsg(err, "Escribe el nombre."); $("#fu-nombre").focus(); return; }
+  if (!editando && !RE_CORREO.test(email)){ setMsg(err, "El correo debe ser @ditalcar.cl (por ejemplo, nombre@ditalcar.cl)."); $("#fu-email").focus(); return; }
+  const campos = {
+    nombre,
+    cargo: $("#fu-cargo").value || null,
+    alcance: $("#fu-alcance").value,
+    locales: leerChecks($("#fu-locales")),
+    marcas: leerChecks($("#fu-marcas")),
+    areas: $("#fu-areas-cargo").checked ? null : leerChecks($("#fu-areas")),
+    activo: $("#fu-activo").checked
+  };
+  await ocupado($("#fu-guardar"), "Guardando…", async () => {
+    try {
+      let r;
+      if (editando) r = await D.sb.from("dito_usuarios").update(campos).eq("id", editando.id);
+      else r = await D.sb.from("dito_usuarios").insert(Object.assign({ email }, campos));
+      if (r.error) throw r.error;
+      const eraEdicion = !!editando;
+      $("#d-usuario").close();
+      avisoOk(eraEdicion ? "Cambios guardados." : "Usuario agregado.");
+      await recargar();
+    } catch(e){ setMsg(err, "No se pudo guardar. " + errTexto(e, "Intenta de nuevo.")); }
+  });
+});
+
+// ---------- Reemplazar correo ----------
+async function abrirReemplazo(u){
+  reemplazando = u;
+  setMsg($("#fr-err"), "");
+  $("#fr-actual").textContent = "Ficha actual: " + (u.nombre || "(sin nombre)") + " · " + u.email;
+  $("#fr-email").value = ""; $("#fr-nombre").value = "";
+  const hist = $("#fr-historial"); hist.textContent = "Cargando…";
+  $("#d-reemplazo").showModal();
+  $("#fr-email").focus();
+  const { data, error } = await D.sb.from("dito_usuarios_correos").select("email,hasta,cambiado_por").eq("usuario_id", u.id).order("hasta", { ascending: false });
+  if (reemplazando !== u) return;
+  vaciar(hist);
+  if (error){ hist.textContent = "No se pudo leer el historial. " + errTexto(error, ""); return; }
+  if (!data || !data.length){ hist.textContent = "Esta ficha no tiene correos anteriores."; return; }
+  const ul = h("ul", { class: "lista" });
+  data.forEach(r => ul.appendChild(h("li", { text: r.email + " · hasta " + fmtFecha(r.hasta) + (r.cambiado_por ? " (cambiado por " + r.cambiado_por + ")" : "") })));
+  hist.appendChild(ul);
+}
+$("#fr-cancelar").addEventListener("click", () => $("#d-reemplazo").close());
+$("#f-reemplazo").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const err = $("#fr-err"); setMsg(err, "");
+  const email = $("#fr-email").value.trim().toLowerCase();
+  const nombre = $("#fr-nombre").value.trim();
+  if (!RE_CORREO.test(email)){ setMsg(err, "El correo nuevo debe ser @ditalcar.cl (por ejemplo, nombre@ditalcar.cl)."); $("#fr-email").focus(); return; }
+  await ocupado($("#fr-guardar"), "Reemplazando…", async () => {
+    try {
+      const { error } = await D.sb.rpc("dito_usuario_reemplazar", { p_id: reemplazando.id, p_email: email, p_nombre: nombre || null });
+      if (error) throw error;
+      $("#d-reemplazo").close();
+      avisoOk("Correo reemplazado. La ficha conserva cargo, locales, procesos e historial.");
+      await recargar();
+    } catch(e){ setMsg(err, "No se pudo reemplazar. " + errTexto(e, "Intenta de nuevo.")); }
+  });
+});
+
+// ---------- Importar desde Excel ----------
+function mapearCargo(texto){
+  const n = norm(texto);
+  if (!n) return { estado: "vacio" };
+  const c = cargos.find(x => norm(x.codigo) === n) || cargos.find(x => norm(x.nombre) === n);
+  if (c) return { estado: "ok", codigo: c.codigo };
+  const cod = MAPA_ALIAS[n];
+  if (cod && cargos.some(x => x.codigo === cod)) return { estado: "ok", codigo: cod };
+  return { estado: "no" };
+}
+function celdasDe(linea){
+  return linea.split("\t").map(c => {
+    c = c.trim();
+    if (c.length >= 2 && c[0] === '"' && c[c.length - 1] === '"') c = c.slice(1, -1).replace(/""/g, '"').trim();
+    return c;
+  });
+}
+function listaDe(texto, catalogo, desconocidos){
+  const mapa = {}; catalogo.forEach(x => { mapa[norm(x)] = x; });
+  const res = [];
+  String(texto || "").split(/[;,]/).map(s => s.trim()).filter(Boolean).forEach(s => {
+    const ok = mapa[norm(s)];
+    if (ok){ if (res.indexOf(ok) < 0) res.push(ok); } else desconocidos.add(s);
+  });
+  return res;
+}
+function analizarImportacion(texto){
+  const lineas = texto.split(/\r?\n/).filter(l => l.trim() !== "");
+  if (lineas.length < 2) return { error: "Pega los encabezados y al menos una fila." };
+  const enc = celdasDe(lineas[0]).map(norm);
+  const col = nombres => enc.findIndex(e => nombres.indexOf(e) >= 0);
+  const iE = col(["correo","email","mail"]), iN = col(["nombre"]), iC = col(["cargo","rol"]);
+  const iL = col(["local","locales"]), iM = col(["marcas"]), iA = col(["alcance"]);
+  if (iE < 0) return { error: "No encuentro la columna de correo. Usa el encabezado «correo», «email» o «mail» en la primera fila." };
+  const porCorreo = {}; usuarios.forEach(u => { porCorreo[String(u.email).toLowerCase()] = u; });
+  const vistos = new Set();
+  const r = { nuevos: [], existentes: [], invalidos: [], repetidos: 0, sinRolNoRec: 0, sinRolVacio: 0, cargoNoRecExistentes: 0,
+              cargosNoRec: new Set(), localesDesc: new Set(), marcasDesc: new Set(), alcancesInv: new Set(), sinCambios: 0 };
+  for (let k = 1; k < lineas.length; k++){
+    const c = celdasDe(lineas[k]);
+    const get = i => (i >= 0 && c[i] != null) ? c[i] : "";
+    const email = get(iE).toLowerCase();
+    if (!RE_CORREO.test(email)){ r.invalidos.push("fila " + (k + 1) + " (" + (email || "sin correo") + ")"); continue; }
+    if (vistos.has(email)){ r.repetidos++; continue; }
+    vistos.add(email);
+    const ex = porCorreo[email] || null;
+    const p = {};
+    const nom = get(iN); if (nom) p.nombre = nom;
+    const cargoTxt = get(iC);
+    if (cargoTxt){
+      const m = mapearCargo(cargoTxt);
+      if (m.estado === "ok"){ p.cargo = m.codigo; p.cargo_texto = ""; }
+      else {
+        r.cargosNoRec.add(cargoTxt);
+        if (ex) r.cargoNoRecExistentes++;
+        else { p.cargo = null; p.cargo_texto = cargoTxt; r.sinRolNoRec++; }
+      }
+    } else if (!ex) { r.sinRolVacio++; }
+    const loc = get(iL); if (loc){ p.locales = listaDe(loc, LOCALES, r.localesDesc); }
+    const mar = get(iM); if (mar){ p.marcas = listaDe(mar, MARCAS, r.marcasDesc); }
+    const al = get(iA);
+    if (al){
+      const a = norm(al).toUpperCase();
+      if (ALCANCES.some(x => x[0] === a)) p.alcance = a; else r.alcancesInv.add(al);
+    }
+    if (ex){ r.existentes.push({ usuario: ex, cambios: p }); if (!Object.keys(p).length) r.sinCambios++; }
+    else r.nuevos.push({
+      email, nombre: p.nombre || D.nombreDesdeCorreo(email),
+      cargo: p.cargo || null, cargo_texto: p.cargo_texto || "",
+      locales: p.locales || [], marcas: p.marcas || [], alcance: p.alcance || "LOCAL"
+    });
+  }
+  return r;
+}
+function dibujarVistaPrevia(r){
+  const cont = $("#fi-prev"); vaciar(cont);
+  const caja = h("div", { class: "prev", role: "status" }, h("h3", { text: "Vista previa" }));
+  const ul = h("ul", { class: "lista" });
+  ul.appendChild(h("li", { text: "Se crearán: " + r.nuevos.length }));
+  ul.appendChild(h("li", { text: "Ya existen y se actualizarán sin tocar el correo: " + (r.existentes.length - r.sinCambios) + (r.sinCambios ? " (otros " + r.sinCambios + " no traen datos que cambiar)" : "") }));
+  ul.appendChild(h("li", { text: "Quedarán sin rol: " + (r.sinRolNoRec + r.sinRolVacio) + (r.sinRolNoRec ? " (cargo no reconocido: " + r.sinRolNoRec + ")" : "") + (r.sinRolVacio ? " (sin cargo en la planilla: " + r.sinRolVacio + ")" : "") }));
+  ul.appendChild(h("li", { text: "Se omiten por correo inválido: " + r.invalidos.length }));
+  if (r.repetidos) ul.appendChild(h("li", { text: "Se omiten por correo repetido en la planilla: " + r.repetidos }));
+  caja.appendChild(ul);
+  const avisos = h("ul", { class: "lista" });
+  if (r.cargosNoRec.size) avisos.appendChild(h("li", { text: "Cargos no reconocidos: " + Array.from(r.cargosNoRec).join(", ") + (r.cargoNoRecExistentes ? ". En usuarios que ya existen se conserva su cargo actual." : "") }));
+  if (r.localesDesc.size) avisos.appendChild(h("li", { text: "Locales no reconocidos (se ignoran): " + Array.from(r.localesDesc).join(", ") }));
+  if (r.marcasDesc.size) avisos.appendChild(h("li", { text: "Marcas no reconocidas (se ignoran): " + Array.from(r.marcasDesc).join(", ") }));
+  if (r.alcancesInv.size) avisos.appendChild(h("li", { text: "Alcances no reconocidos (se ignoran): " + Array.from(r.alcancesInv).join(", ") }));
+  if (r.invalidos.length) avisos.appendChild(h("li", { text: "Correos inválidos: " + r.invalidos.slice(0, 15).join("; ") + (r.invalidos.length > 15 ? "…" : "") }));
+  if (avisos.children.length){ caja.appendChild(h("p", { class: "ayuda", text: "Avisos" })); caja.appendChild(avisos); }
+  cont.appendChild(caja); cont.hidden = false;
+}
+function reiniciarImportacion(){
+  importacion = null; $("#fi-confirmar").disabled = true; $("#fi-prev").hidden = true; vaciar($("#fi-prev"));
+}
+$("#b-importar").addEventListener("click", () => {
+  $("#fi-texto").value = ""; reiniciarImportacion(); setMsg($("#fi-err"), "");
+  $("#d-importar").showModal(); $("#fi-texto").focus();
+});
+$("#fi-texto").addEventListener("input", reiniciarImportacion);
+$("#fi-cancelar").addEventListener("click", () => $("#d-importar").close());
+$("#fi-revisar").addEventListener("click", () => {
+  setMsg($("#fi-err"), ""); reiniciarImportacion();
+  const r = analizarImportacion($("#fi-texto").value);
+  if (r.error){ setMsg($("#fi-err"), r.error); return; }
+  importacion = r; dibujarVistaPrevia(r);
+  const hay = r.nuevos.length || (r.existentes.length - r.sinCambios);
+  $("#fi-confirmar").disabled = !hay;
+  if (!hay) setMsg($("#fi-err"), "No hay nada que guardar con estos datos.");
+});
+$("#f-importar").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  if (!importacion) return;
+  const r = importacion, err = $("#fi-err"); setMsg(err, "");
+  await ocupado($("#fi-confirmar"), "Importando…", async () => {
+    let creados = 0, actualizados = 0; const fallos = [];
+    if (r.nuevos.length){
+      const { error } = await D.sb.from("dito_usuarios").insert(r.nuevos);
+      if (error){ setMsg(err, "No se crearon los usuarios nuevos. " + errTexto(error, "Intenta de nuevo.")); return; }
+      creados = r.nuevos.length;
+    }
+    for (const x of r.existentes){
+      if (!Object.keys(x.cambios).length) continue;
+      const { error } = await D.sb.from("dito_usuarios").update(x.cambios).eq("id", x.usuario.id);
+      if (error) fallos.push(x.usuario.email + ": " + errTexto(error, "error")); else actualizados++;
+    }
+    await recargar();
+    if (fallos.length){
+      reiniciarImportacion();
+      setMsg(err, "Se crearon " + creados + " y se actualizaron " + actualizados + ", pero fallaron " + fallos.length + ". " + fallos.slice(0, 5).join(" | "));
+      return;
+    }
+    $("#d-importar").close();
+    avisoOk("Importación lista: " + creados + " creados, " + actualizados + " actualizados.");
+  });
+});
+
+// cerrar diálogos al hacer clic en el fondo
+["#d-usuario","#d-reemplazo","#d-importar"].forEach(s => {
+  const d = $(s);
+  d.addEventListener("mousedown", e => { if (e.target === d) d.close(); });
+});
+
+// ---------- arranque ----------
+$("#b-salir").addEventListener("click", () => { if (D) D.salir(); });
+$("#buscar").addEventListener("input", renderUsuarios);
+
+(async function(){
+  try {
+    if (!D) throw new Error("No se pudo cargar la sesión. Recarga la página.");
+    await D.exigirSesion();
+    const admin = await D.esAdmin();
+    $("#cargando").hidden = true;
+    if (!admin){ $("#no-admin").hidden = false; return; }
+    $("#app").hidden = false;
+    dibujarFiltros();
+    await recargar();
+  } catch(e){
+    $("#cargando").hidden = true;
+    $("#no-admin").hidden = false;
+    $("#no-admin").insertBefore(h("p", { role: "alert", text: errTexto(e, "No se pudo abrir la pantalla.") }), $("#no-admin").firstChild);
+  }
+})();
+})();
+</script>
+</body>
+</html>
