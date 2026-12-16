@@ -40,6 +40,8 @@ h2{font-size:28px;margin:0 0 4px}
 .card:hover,.card:focus-visible{border-color:var(--rojo)}
 .card strong{display:block;font-size:17px;margin-bottom:6px}
 .card span{color:var(--suave);font-size:14px}
+.sec{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin:26px 0 10px}
+.card i{font-style:normal;color:var(--suave);font-size:14px}
 .card.off{opacity:.55;pointer-events:none}
 .nota{margin-top:26px;color:var(--suave);font-size:13px;border-top:1px solid #1f1f25;padding-top:14px}
 [hidden]{display:none!important}
@@ -91,9 +93,15 @@ h2{font-size:28px;margin:0 0 4px}
   <section id="v-inicio" hidden>
     <h2 id="saludo">Hola</h2>
     <p class="sub">Elige qué quieres gestionar.</p>
+    <h3 class="sec">Procesos administrativos</h3>
     <div class="grid">
       <a class="card" href="devoluciones/"><strong>Devoluciones por anulación</strong><span>Casos de devolución de dinero, plazos de 10 días hábiles y semáforo por perfil.</span></a>
-      <a class="card" id="c-dito" hidden><strong>DitalApp completa</strong><span>Solicitudes, ventas, contabilidad y más (servidor de la oficina).</span></a>
+      <a class="card" id="c-dito" hidden><strong>DitalApp completa</strong><span>Solicitudes, contabilidad y más (servidor de la oficina).</span></a>
+    </div>
+    <h3 class="sec">Procesos de ventas</h3>
+    <div class="grid">
+      <a class="card ext" href="https://lolivares284.github.io/seguimiento-comercial/" target="_blank" rel="noopener noreferrer"><strong>Seguimiento Comercial <i aria-hidden="true">↗</i></strong><span>Ventas, créditos, seguros, tasaciones y leads por local. Se abre en otra pestaña.</span></a>
+      <a class="card ext" href="https://lolivares284.github.io/ditalcar-callcenter-leads/" target="_blank" rel="noopener noreferrer"><strong>Gestión de leads <i aria-hidden="true">↗</i></strong><span>Call center BDC: asignación, contacto y ventas de leads. Se abre en otra pestaña.</span></a>
     </div>
     <div class="fila"><button class="btn" type="button" onclick="DITO.salir()">Salir</button></div>
     <p class="nota" id="nota-nuc">Las demás pantallas de DitalApp (solicitudes, ventas, contabilidad) se suman aquí cuando el servidor de la oficina quede en línea.</p>

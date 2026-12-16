@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Diagnóstico · DitalApp</title>
+<style>
+body{margin:0;padding:24px 16px;background:#0b0b0e;color:#f2f2f4;font:400 15px/1.5 system-ui,"Segoe UI",Arial,sans-serif}
+main{max-width:720px;margin:0 auto}
+h1{font-size:22px;margin:0 0 6px}
+p{color:#a4a4ad;margin:0 0 16px}
+li{margin:8px 0;padding:10px 12px;border:1px solid #2c2c33;border-radius:10px;list-style:none;background:#15151a}
+ul{padding:0}
+.ok{border-color:#1e5a36}.mal{border-color:#6b1c21}
+b{display:block}
+small{color:#a4a4ad;word-break:break-word}
+a{color:#fff}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/sesion.js"></script>
+</head>
+<body>
+<main>
+  <h1>Diagnóstico de acceso</h1>
+  <p>Revisa tu sesión y los permisos de la base. No cambia nada. Si algo sale en rojo, copia esta pantalla y envíala.</p>
+  <ul id="lista"><li>Revisando…</li></ul>
+  <p><a href="./">← Volver a DitalApp</a></p>
+</main>
+<script>
+(async function(){
+  const D = window.DITO, ul = document.getElementById("lista"); ul.innerHTML = "";
+  const fila = (ok, titulo, detalle) => { const li = document.createElement("li"); li.className = ok ? "ok" : "mal"; const b = document.createElement("b"); b.textContent = (ok ? "✔ " : "✘ ") + titulo; const s = document.createElement("small"); s.textContent = detalle || ""; li.append(b, s); ul.append(li); };
+  const s = await D.sesionActual();
+  if (!s){ fila(false, "Sin sesión", "Ingresa primero en la página de inicio y vuelve a abrir este diagnóstico."); return; }
+  fila(true, "Sesión iniciada", "Correo de la cuenta: " + s.user.email);
+  try { const { data, error } = await D.sb.rpc("dito_es_admin"); fila(!error && data === true, "Administradora", error ? "Error: " + error.message : (data === true ? "Sí." : "No: este correo no está en la lista de administradores (dito_admins), o está escrito distinto.")); }
+  catch(e){ fila(false, "Administradora", String(e)); }
+  for (const t of ["dito_personas", "dito_dev_equipo", "dito_dev_casos"]){
+    try { const { data, error } = await D.sb.from(t).select("id").limit(1); fila(!error, "Leer " + t, error ? "Error: " + error.message + (error.code ? " (" + error.code + ")" : "") : "Sin problemas."); }
+    catch(e){ fila(false, "Leer " + t, String(e)); }
+  }
+  try { const { data, error } = await D.sb.from("dito_personas").select("id,nombre").eq("id", s.user.id).maybeSingle(); fila(!error && !!data, "Tu ficha de persona", error ? "Error: " + error.message : (data ? "Registrada como: " + data.nombre : "Aún no registrada (se crea al entrar al inicio).")); }
+  catch(e){ fila(false, "Tu ficha de persona", String(e)); }
+})();
+</script>
+</body>
+</html>
