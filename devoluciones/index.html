@@ -1423,6 +1423,14 @@ function vistaDetalle(c){
     kv("Pago", c.pago ? fmtFecha(c.pago.fecha) + " · " + c.pago.medio + " · comprobante " + c.pago.comprobante : "Pendiente"),
     kv("Motivo del atraso", c.motivoAtraso || "Sin registrar"))));
   // Mensajes
+  // Seguimiento para el cliente: sitio público aparte; el cliente entra con el N° de ticket y este código.
+  { const cod = String(c.codigoCliente || ""); const codFmt = cod.length === 8 ? cod.slice(0,4) + "-" + cod.slice(4) : cod;
+    const url = (window.DITO_CONFIG && window.DITO_CONFIG.seguimientoUrl) || "";
+    root.append(bloque("Seguimiento para el cliente", cod ? [
+      h("dl", { class: "datos" }, kv("N° de ticket", c.numero), kv("Código de seguimiento", codFmt), kv("Dirección", url || "—")),
+      h("p", { class: "peq", text: "Entrégale al cliente el N° de ticket y el código. Con ambos puede ver el avance en la página de seguimiento, sin cuenta. No lo compartas con nadie más." }),
+      h("button", { type: "button", class: "btn chico", id: "btn-copiar-seg", text: "Copiar datos para el cliente", onclick: () => copiar("Puedes seguir tu devolución en " + url + "\nN° de ticket: " + c.numero + "\nCódigo de seguimiento: " + codFmt) })
+    ] : h("p", { class: "peq", text: "Este caso aún no tiene código de seguimiento." }))); }
   root.append(bloque("Mensajes al cliente",
     h("p", { class: "peq", text: "Mínimo tres mensajes, siempre por escrito (correo o WhatsApp corporativo). Los textos entre corchetes se completan antes de enviar. La app no envía mensajes: copia el texto y envíalo por tu canal." }),
     borradores(c).map(m => mensajeUI(c, m))));
