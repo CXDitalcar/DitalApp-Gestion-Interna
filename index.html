@@ -3,49 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DitalApp</title>
+<title>DitalApp · Gestión interna</title>
 <link rel="icon" href="isotipo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{--rojo:#e1262f;--fondo:#0b0b0e;--panel:#15151a;--borde:#2c2c33;--texto:#f2f2f4;--suave:#a4a4ad}
+:root{--rojo:#9D202F;--negro:#1E1E1E;--burdeos:#28090A;--crema:#FFFEF1;--arena:#CAC59D;--tierra:#B7997B;--borde:#D9D3B0;--suave:#F8F5E0;--texto2:#5C564A}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% -10%,rgba(225,38,47,.12),transparent 40%),var(--fondo);color:var(--texto);font:400 15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--crema);color:var(--negro);font:400 15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+h1,h2,h3{font-family:Montserrat,Inter,system-ui,sans-serif;font-weight:600;line-height:1.25}
 a{color:inherit}
-.top{position:sticky;top:0;z-index:5;background:rgba(11,11,14,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1f1f25}
-.top-in{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px}
-.marca{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
-.marca img{height:30px}
-.acciones{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.plat{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 11px;border-radius:999px;border:1px solid rgba(127,127,140,.45);text-decoration:none;font-size:12.5px;font-weight:700;white-space:nowrap;color:#d4d4da}
-.plat:hover,.plat:focus-visible{border-color:var(--rojo);color:#fff}
-.btn{min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--borde);background:transparent;color:var(--texto);font:inherit;font-weight:700;cursor:pointer}
+.top{background:var(--burdeos);color:var(--crema)}
+.top-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.marca{display:flex;align-items:center;gap:14px}
+.marca img{height:26px;display:block}
+.marca span{font:600 .95rem Montserrat,sans-serif;padding-left:14px;border-left:1px solid rgba(255,254,241,.35);white-space:nowrap}
+.top .btn{border-color:rgba(255,254,241,.45);color:var(--crema);min-height:36px;padding:0 14px}
+.top .btn:hover{border-color:var(--crema);background:rgba(255,254,241,.08)}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--tierra);background:transparent;color:var(--negro);font:600 .95rem Inter,sans-serif;cursor:pointer}
 .btn:hover{border-color:var(--rojo)}
-.btn.pri{background:var(--rojo);border-color:var(--rojo);color:#fff}
+.btn.pri{background:var(--rojo);border-color:var(--rojo);color:var(--crema);width:100%;min-height:48px}
+.btn.pri:hover{background:#85192a}
 .btn:disabled{opacity:.6;cursor:wait}
-main{max-width:1080px;margin:0 auto;padding:28px 16px 60px}
-.login{max-width:400px;margin:6vh auto 0;background:var(--panel);border:1px solid var(--borde);border-radius:16px;padding:28px}
-.login h1{margin:0 0 4px;font-size:26px}
-.login p{color:var(--suave);margin:0 0 18px}
-label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
-input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--borde);background:#0f0f13;color:var(--texto);padding:0 12px;font:inherit}
-input:focus{outline:2px solid var(--rojo);outline-offset:1px}
-.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
-.link{background:none;border:0;color:var(--suave);text-decoration:underline;cursor:pointer;font:inherit;padding:8px 0}
-.msg{margin-top:14px;font-size:14px;border-radius:10px;padding:10px 12px}
-.msg.err{background:#2a1013;border:1px solid #6b1c21;color:#ffd5d7}
-.msg.ok{background:#0f2418;border:1px solid #1e5a36;color:#cdeedb}
-h2{font-size:28px;margin:0 0 4px}
-.sub{color:var(--suave);margin:0 0 24px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--borde);border-radius:14px;padding:18px;min-height:120px}
-.card:hover,.card:focus-visible{border-color:var(--rojo)}
-.card strong{display:block;font-size:17px;margin-bottom:6px}
-.card span{color:var(--suave);font-size:14px}
-.sec{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--suave);margin:26px 0 10px}
-.card i{font-style:normal;color:var(--suave);font-size:14px}
-.card.off{opacity:.55;pointer-events:none}
-.nota{margin-top:26px;color:var(--suave);font-size:13px;border-top:1px solid #1f1f25;padding-top:14px}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:34px 20px 56px}
+.login{max-width:420px;margin:4vh auto 0;background:var(--suave);border:1px solid var(--borde);border-radius:16px;padding:28px}
+.login h1{margin:0 0 6px;font-size:1.6rem}
+.login p{color:var(--texto2);margin:0 0 18px}
+label{display:block;font-size:.88rem;font-weight:600;margin:14px 0 6px}
+input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--tierra);background:#fff;color:var(--negro);padding:0 13px;font:inherit}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.link{background:none;border:0;color:var(--rojo);text-decoration:underline;cursor:pointer;font:inherit;padding:12px 0 0}
+.msg{margin-top:14px;font-size:.92rem;border-radius:10px;padding:10px 12px}
+.msg.err{background:#fbe9e9;border:1px solid var(--rojo);color:#6d1520}
+.msg.ok{background:#eaf4ec;border:1px solid #2E7D4F;color:#1d5133}
+.hero{position:relative;overflow:hidden;background:var(--suave);border:1px solid var(--borde);border-radius:18px;padding:28px 28px 26px;margin-bottom:8px}
+.hero::after{content:"";position:absolute;right:-30px;top:-20px;width:300px;height:220px;background:url(assets/mosaico-rojo-lineal.png) center/260px auto;opacity:.16;pointer-events:none}
+.hero h2{font-size:1.9rem;margin:0 0 4px;position:relative}
+.sub{color:var(--texto2);margin:0;position:relative}
+.sec{display:flex;align-items:center;gap:10px;font-size:1.05rem;margin:30px 0 12px}
+.sec::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--rojo)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{display:block;text-decoration:none;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:18px 18px 20px;min-height:118px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover,.card:focus-visible{border-color:var(--rojo);box-shadow:0 6px 18px rgba(40,9,10,.10);transform:translateY(-2px)}
+.card strong{display:block;font:600 1.05rem Montserrat,sans-serif;margin-bottom:6px}
+.card span{color:var(--texto2);font-size:.92rem}
+.card i{font-style:normal;color:var(--rojo);font-size:.95rem}
+.nota{margin-top:30px;color:var(--texto2);font-size:.85rem;border-top:1px solid var(--borde);padding-top:14px}
+footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16px 20px;font:600 .9rem Montserrat,sans-serif}
 [hidden]{display:none!important}
-@media (max-width:620px){.plat-txt{display:none}.plat{padding:0 10px}.marca span{display:none}}
+@media (max-width:620px){.marca span{display:none}.hero{padding:22px 20px}.hero h2{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
@@ -54,8 +63,8 @@ h2{font-size:28px;margin:0 0 4px}
 <body>
 <header class="top">
   <div class="top-in">
-    <div class="marca"><img src="isotipo.png" alt="Ditalcar"><span>DitalApp</span></div>
-    <nav class="acciones" id="acciones" aria-label="Otras plataformas"></nav>
+    <div class="marca"><img src="assets/logo-texto-crema-hires.png" alt="DITALCAR"><span>Gestión interna</span></div>
+    <button class="btn" type="button" id="b-salir" onclick="DITO.salir()" hidden>Salir</button>
   </div>
 </header>
 
@@ -91,8 +100,7 @@ h2{font-size:28px;margin:0 0 4px}
 
   <!-- Inicio -->
   <section id="v-inicio" hidden>
-    <h2 id="saludo">Hola</h2>
-    <p class="sub">Elige qué quieres gestionar.</p>
+    <div class="hero"><h2 id="saludo">Hola</h2><p class="sub">Elige qué quieres gestionar hoy.</p></div>
     <h3 class="sec">Procesos administrativos</h3>
     <div class="grid">
       <a class="card" href="devoluciones/"><strong>Devoluciones por anulación</strong><span>Casos de devolución de dinero, plazos de 10 días hábiles y semáforo por perfil.</span></a>
@@ -103,29 +111,20 @@ h2{font-size:28px;margin:0 0 4px}
       <a class="card ext" href="https://lolivares284.github.io/seguimiento-comercial/" target="_blank" rel="noopener noreferrer"><strong>Seguimiento Comercial <i aria-hidden="true">↗</i></strong><span>Ventas, créditos, seguros, tasaciones y leads por local. Se abre en otra pestaña.</span></a>
       <a class="card ext" href="https://lolivares284.github.io/ditalcar-callcenter-leads/" target="_blank" rel="noopener noreferrer"><strong>Gestión de leads <i aria-hidden="true">↗</i></strong><span>Call center BDC: asignación, contacto y ventas de leads. Se abre en otra pestaña.</span></a>
     </div>
-    <div class="fila"><button class="btn" type="button" onclick="DITO.salir()">Salir</button></div>
     <p class="nota" id="nota-nuc">Las demás pantallas de DitalApp (solicitudes, ventas, contabilidad) se suman aquí cuando el servidor de la oficina quede en línea.</p>
   </section>
 </main>
+
+<footer>Experiencia que te lleva lejos</footer>
 
 <script>
 (function(){
   const $ = (s) => document.querySelector(s);
   const D = window.DITO;
   const cfg = window.DITO_CONFIG;
-  const ver = (id) => ["#v-login","#v-nueva","#v-inicio"].forEach(v => $(v).hidden = (v !== id));
+  const ver = (id) => { ["#v-login","#v-nueva","#v-inicio"].forEach(v => $(v).hidden = (v !== id)); $("#b-salir").hidden = id !== "#v-inicio"; };
   const msg = (el, texto, tipo) => { el.textContent = texto; el.className = "msg " + (tipo || "err"); el.hidden = !texto; };
 
-  // Botones a las plataformas de Luis (visibles para todos; cada una filtra lo suyo).
-  for (const p of cfg.plataformas){
-    const a = document.createElement("a");
-    a.className = "plat"; a.href = p.url; a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.title = "Abrir " + p.nombre + " en una pestaña nueva";
-    a.innerHTML = '<span aria-hidden="true">↗</span><span class="plat-txt"></span>';
-    a.querySelector(".plat-txt").textContent = p.nombre;
-    a.setAttribute("aria-label", p.nombre);
-    $("#acciones").append(a);
-  }
   if (cfg.ditalappNucUrl){ const c = $("#c-dito"); c.href = cfg.ditalappNucUrl; c.hidden = false; $("#nota-nuc").hidden = true; }
 
   async function mostrarInicio(session){
