@@ -188,6 +188,8 @@ dialog textarea.copia{width:100%;min-height:200px;font:inherit;font-size:.85rem}
 <style>
 /* DitalApp-Supabase: la carga inteligente queda apagada hasta tener una clave de IA en un servidor. */
 #btn-carga,#btn-ci-actualizar{display:none!important}
+/* La vista para clientes irá en una app aparte (portal de clientes): aquí no se muestra. */
+#nav-cliente,#btn-ver-cliente{display:none!important}
 .dito-strip{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 16px;background:#1E1E1E;color:#FFFEF1;font-size:13px}
 .dito-strip a,.dito-strip button{color:#FFFEF1;background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline;padding:4px 0}
 </style>
@@ -2340,6 +2342,8 @@ function arrancar(){
   render();
   iniciarDatos();
 }
+if (location.hash === "#cliente") history.replaceState(null, "", "#bandeja");
+window.addEventListener("hashchange", () => { if (location.hash === "#cliente") location.hash = "#bandeja"; });
 DITO.exigirSesion().then(arrancar);
 </script>
 </body>
