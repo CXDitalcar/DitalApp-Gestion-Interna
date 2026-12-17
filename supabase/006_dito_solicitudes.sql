@@ -462,7 +462,8 @@ begin
   if public.dito_es_admin() then return true; end if;
   if u.id is null then return false; end if;
   if s.solicitante_id = u.id or s.responsable_id = u.id or s.gestor_id = u.id or u.id = any (s.participantes) then return true; end if;
-  if exists (select 1 from public.dito_cargos c where c.codigo = u.cargo and c.ve_todo) then return true; end if;
+  -- Decisión 17-dic: Gerencia Comercial ve todas (solo lectura); Gerencia General solo lo que le toca.
+  if u.cargo = 'GERENCIA_COMERCIAL' then return true; end if;
   if u.cargo in ('GERENCIA_VENTAS','GERENCIA_ADMINISTRACION','EXPERIENCIA_CLIENTES','PROJECT_MANAGER') then return true; end if;
   if u.cargo = 'JEFATURA_LOCAL' and s.local = any (u.locales) then return true; end if;
   if u.cargo in ('GERENCIA_MARCA','JEFATURA_MARCA') and public.dito_sol_mi_local(u, s.local) then return true; end if;
