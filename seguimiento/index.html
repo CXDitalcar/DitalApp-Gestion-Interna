@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Seguimiento · DitalApp</title>
+<link rel="icon" href="../isotipo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--rojo:#9D202F;--negro:#1E1E1E;--burdeos:#28090A;--crema:#FFFEF1;--arena:#CAC59D;--tierra:#B7997B;--borde:#D9D3B0;--suave:#F8F5E0;--texto2:#5C564A}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--crema);color:var(--negro);font:400 15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Montserrat,Inter,system-ui,sans-serif;font-weight:600;line-height:1.25}
+a{color:inherit}
+.top{background:var(--burdeos);color:var(--crema)}
+.top-in{max-width:1080px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.marca{display:flex;align-items:center;gap:14px;min-width:0}
+.marca img{height:26px;display:block}
+.marca span{font:600 .95rem Montserrat,sans-serif;padding-left:14px;border-left:1px solid rgba(255,254,241,.35);white-space:nowrap}
+.top-acc{display:flex;align-items:center;gap:8px}
+.top .btn{border-color:rgba(255,254,241,.45);color:var(--crema);min-height:40px;padding:0 14px;display:inline-flex;align-items:center;text-decoration:none}
+.top .btn:hover{border-color:var(--crema);background:rgba(255,254,241,.08)}
+.btn{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--tierra);background:transparent;color:var(--negro);font:600 .95rem Inter,sans-serif;cursor:pointer}
+.btn:hover{border-color:var(--rojo)}
+.btn.pri{background:var(--rojo);border-color:var(--rojo);color:var(--crema)}
+.btn.pri:hover{background:#85192a}
+.btn.rojo{border-color:var(--rojo);color:var(--rojo)}
+.btn.chico{min-height:40px;padding:0 12px;font-size:.88rem}
+.btn:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:30px 20px 56px}
+h1{font-size:1.7rem;margin:0 0 4px}
+h2{font-size:1.15rem;margin:0 0 8px}
+.sub{color:var(--texto2);margin:0 0 18px}
+label,.lbl{display:block;font-size:.88rem;font-weight:600;margin:14px 0 6px}
+input[type=text],input[type=tel],input[type=email],input[type=search],input[type=date],select,textarea{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--tierra);background:#fff;color:var(--negro);padding:0 13px;font:inherit}
+textarea{padding:10px 13px;min-height:96px}
+input:disabled,select:disabled,textarea:disabled,input[readonly]{background:var(--suave);color:var(--negro);opacity:1}
+label.chk{display:flex;align-items:center;gap:9px;font-weight:400;font-size:.95rem;margin:0;min-height:44px;cursor:pointer}
+input[type=radio]{width:20px;height:20px;margin:0;flex:none;accent-color:var(--rojo)}
+fieldset{border:1px solid var(--borde);border-radius:12px;margin:16px 0 0;padding:6px 14px 14px;min-width:0}
+legend{font-size:.88rem;font-weight:600;padding:0 6px}
+.req{color:var(--rojo);font-weight:600}
+.ayuda{color:var(--texto2);font-size:.85rem;margin:4px 0 0}
+.msg{margin-top:14px;font-size:.92rem;border-radius:10px;padding:10px 12px}
+.msg.err{background:#fbe9e9;border:1px solid var(--rojo);color:#6d1520}
+.msg.ok{background:#eaf4ec;border:1px solid #2E7D4F;color:#1d5133}
+.msg.info{background:var(--suave);border:1px solid var(--tierra);color:var(--negro)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--borde);margin:18px 0}
+.tab{min-height:46px;padding:0 16px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;font:600 .95rem Montserrat,Inter,sans-serif;color:var(--texto2);cursor:pointer}
+.tab[aria-selected=true]{background:#fff;border-color:var(--borde);color:var(--rojo);box-shadow:inset 0 3px 0 var(--rojo)}
+.cnt{display:inline-block;min-width:22px;margin-left:6px;padding:0 7px;border-radius:999px;background:var(--rojo);color:var(--crema);font:600 .78rem/22px Inter,sans-serif;text-align:center}
+.filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filtros button{min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--tierra);background:#fff;font:500 .88rem Inter,sans-serif;cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--burdeos);border-color:var(--burdeos);color:var(--crema)}
+.filt2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-bottom:10px}
+.filt2>div{min-width:0}
+.cuenta{color:var(--texto2);font-size:.85rem;margin:0 0 10px}
+.tag{display:inline-block;font-size:.78rem;font-weight:600;border-radius:999px;padding:1px 10px;border:1px solid var(--borde);background:var(--suave);color:var(--texto2);white-space:normal}
+.tag.rojo{background:#fbe9e9;border-color:var(--rojo);color:#6d1520}
+.tag.ok{background:#eaf4ec;border-color:#2E7D4F;color:#1d5133}
+.tag.ambar{background:#fff3d6;border-color:#B7791F;color:#7a4f0a}
+.vacio{background:#fff;border:1px dashed var(--borde);border-radius:14px;padding:22px;text-align:center;color:var(--texto2)}
+.vacio p{margin:0 0 10px}
+.sol{display:block;width:100%;text-align:left;background:#fff;color:var(--negro);border:1px solid var(--borde);border-radius:14px;padding:12px 14px;margin:0 0 10px;font:inherit;cursor:pointer;min-height:48px}
+.sol:hover{border-color:var(--rojo)}
+.sol .l1{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sol .num{font-size:.8rem;color:var(--texto2);font-weight:600}
+.sol .tit{display:block;font:600 1rem Montserrat,Inter,sans-serif;margin:4px 0 2px}
+.sol .peq{display:block;color:var(--texto2);font-size:.86rem}
+.sol .toca{margin-top:6px}
+.grupo{margin:0 0 20px}
+.grupo h2{margin:18px 0 8px}
+.tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tipo{display:block;width:100%;text-align:left;background:#fff;color:var(--negro);border:1px solid var(--borde);border-radius:14px;padding:12px 14px;font:inherit;min-height:48px}
+button.tipo{cursor:pointer}
+button.tipo:hover{border-color:var(--rojo)}
+.tipo.off{background:var(--suave);color:var(--texto2)}
+.tipo .tit{display:block;font:600 1rem Montserrat,Inter,sans-serif;color:var(--negro);margin-bottom:2px}
+.tipo .peq{display:block;font-size:.85rem;color:var(--texto2);margin-top:3px}
+.tipo .tag{margin-top:6px}
+.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 16px 16px;margin-bottom:14px}
+.tarjeta h2{margin:0 0 6px}
+.pref{display:flex;align-items:center;gap:0}
+.pref>span{flex:none;min-height:46px;display:flex;align-items:center;padding:0 12px;border:1px solid var(--tierra);border-right:0;border-radius:10px 0 0 10px;background:var(--suave);font-weight:600}
+.pref>input{border-radius:0 10px 10px 0;min-width:0}
+.rep{border:1px solid var(--borde);border-radius:12px;padding:2px 14px 14px;margin:10px 0;background:var(--crema)}
+.rep-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+.rep-cab strong{font-size:.9rem}
+.botones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.botones .btn{flex:1 1 200px}
+.archivos{list-style:none;margin:8px 0 0;padding:0}
+.archivos li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--borde)}
+.archivos li:last-child{border-bottom:0}
+.archivos .nom{flex:1 1 140px;min-width:0}
+.toca-caja{background:#fff;border:2px solid var(--rojo);border-radius:14px;padding:12px 16px;margin:0 0 14px}
+.toca-caja strong{display:block;font:600 1rem Montserrat,Inter,sans-serif;color:var(--rojo)}
+.cab-sol .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.cab-sol h1{margin:2px 0 6px}
+.meta{margin:8px 0 0;padding:0;list-style:none;color:var(--texto2);font-size:.92rem}
+.meta li{margin:2px 0}
+.meta b{color:var(--negro);font-weight:600}
+.datos{margin:0;display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:8px 14px}
+.datos dt{font-weight:600;font-size:.88rem;color:var(--texto2)}
+.datos dd{margin:0;white-space:pre-wrap}
+.filas-det{margin:10px 0 0;padding-left:20px}
+.filas-det li{margin:4px 0}
+.linea{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--borde)}
+.linea li{position:relative;margin:0 0 16px;padding-left:12px}
+.linea li::before{content:"";position:absolute;left:-26px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--rojo);border:2px solid var(--crema)}
+.linea .cuando{font-size:.82rem;color:var(--texto2)}
+.linea .qt{font-weight:600}
+.linea .det{white-space:pre-wrap;margin:2px 0}
+.linea .quien{font-size:.85rem;color:var(--texto2)}
+.adjs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.panel{background:var(--suave);border:1px solid var(--tierra);border-radius:12px;padding:4px 14px 14px;margin-top:12px}
+.panel h3{margin:12px 0 0;font-size:1rem}
+.grupo-resp{margin-top:14px}
+.grupo-resp h3{margin:0 0 6px;font-size:1rem}
+.asig{list-style:none;margin:0;padding:0}
+.asig li{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border:1px solid var(--borde);border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.asig .quien{flex:1 1 180px;min-width:0}
+.fila-d{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:20px}
+dialog{border:1px solid var(--borde);border-radius:16px;background:var(--crema);color:var(--negro);padding:0;width:calc(100% - 24px);max-width:480px}
+dialog::backdrop{background:rgba(40,9,10,.55)}
+.dlg{padding:22px 22px 20px}
+.dlg h2{margin:0 0 6px}
+footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16px 20px;font:600 .9rem Montserrat,sans-serif}
+[hidden]{display:none!important}
+@media (max-width:620px){
+  .marca span{display:none}
+  h1{font-size:1.4rem}
+  main{padding:22px 14px 44px}
+  .tab{padding:0 11px;font-size:.88rem}
+  .filt2{grid-template-columns:1fr}
+  .datos{grid-template-columns:1fr;gap:2px}
+  .datos dd{margin-bottom:8px}
+  .btn{min-height:48px}
+  .dlg{padding:18px 16px 16px}
+}
+.solo-lector{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.buscador{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 10px}
+.buscador input{flex:1 1 260px;min-height:48px;padding:0 14px;border:1px solid var(--tierra);border-radius:10px;background:#fff;font:400 1rem Inter,sans-serif;color:var(--negro)}
+.buscador input:focus-visible,.res:focus-visible{outline:3px solid var(--rojo);outline-offset:2px}
+.res-grupo h2,#otras h2{font-size:1.1rem;margin:22px 0 10px}
+.res-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.res{display:block;text-decoration:none;background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 16px}
+.res:hover{border-color:var(--rojo)}
+.res-cab{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.res-datos{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:8px 0 0;font-size:.9rem}
+.res-datos dt{color:var(--texto2)}.res-datos dd{margin:0}
+.peq{color:var(--texto2);font-size:.9rem}
+.otras-links{display:flex;gap:10px;flex-wrap:wrap}
+.otras-links .btn{display:inline-flex;align-items:center;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="marca"><img src="../assets/logo-texto-crema-hires.png" alt="DITALCAR"><span>Seguimiento</span></div>
+    <div class="top-acc">
+      <a class="btn" href="../">← Volver</a>
+      <button class="btn" type="button" id="b-salir">Salir</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <p id="cargando" role="status">Cargando…</p>
+  <section id="app" hidden>
+    <h1>Seguimiento</h1>
+    <p class="sub">Busca cualquier caso de la app: por NV, RUT, N° de ticket o solicitud, cliente o local.</p>
+    <form id="f-buscar" class="buscador" role="search">
+      <label for="q" class="solo-lector">Qué quieres buscar</label>
+      <input id="q" type="search" maxlength="80" autocomplete="off" placeholder="Ej.: 12.345.678-9, NV 88123, SOL-2026-…" required>
+      <button class="btn pri" type="submit" id="b-buscar">Buscar</button>
+    </form>
+    <div class="msg err" id="m-err" role="alert" hidden></div>
+    <p class="peq" id="resumen" role="status" aria-live="polite"></p>
+    <div id="resultados"></div>
+    <section id="otras" hidden>
+      <h2>Búscalo también en</h2>
+      <p class="peq">Estas plataformas se abren aparte, con tu mismo correo y contraseña.</p>
+      <div class="otras-links">
+        <a class="btn" href="https://lolivares284.github.io/seguimiento-comercial/" target="_blank" rel="noopener noreferrer">Seguimiento Comercial ↗</a>
+        <a class="btn" href="https://lolivares284.github.io/ditalcar-callcenter-leads/" target="_blank" rel="noopener noreferrer">Gestión de leads ↗</a>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer>Experiencia que te lleva lejos</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../js/config.js"></script>
+<script src="../js/sesion.js"></script>
+<script>
+"use strict";
+const D = window.DITO, $ = (s) => document.querySelector(s);
+function h(tag, attrs, ...hijos){
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})){ const v = attrs[k]; if (v == null || v === false) continue; if (k === "text") e.textContent = v; else if (k === "class") e.className = v; else e.setAttribute(k, v); }
+  hijos.flat(Infinity).forEach(c => { if (c != null && c !== false) e.append(c); });
+  return e;
+}
+const ORIGEN = {
+  DEVOLUCION: { nombre: "Devoluciones", enlace: (r) => "../devoluciones/?caso=" + encodeURIComponent(r.id) },
+  SOLICITUD:  { nombre: "Solicitudes", enlace: (r) => "../solicitudes/?id=" + encodeURIComponent(r.id) },
+  RUTA:       { nombre: "Ruta de Experiencia", enlace: (r) => "../ruta/?id=" + encodeURIComponent(r.id) }
+};
+const ESTADO = {
+  RECIBIDA: "Ingresada", INFORMACION_REQUERIDA: "Falta información", PENDIENTE_APROBACION: "En aprobación",
+  EN_GESTION: "En gestión", RESUELTA_POR_CONFIRMAR: "Resuelta, por confirmar", RESUELTA: "Resuelta", RECHAZADA: "Rechazada",
+  BORRADOR: "Borrador", FINALIZADA: "Finalizada"
+};
+function fmtDia(iso){ const d = new Date(iso); if (isNaN(d)) return ""; const p = (n) => String(n).padStart(2, "0"); return p(d.getDate()) + "-" + p(d.getMonth() + 1) + "-" + d.getFullYear(); }
+function error(t){ const m = $("#m-err"); m.textContent = t || ""; m.hidden = !t; }
+
+function tarjeta(r){
+  const o = ORIGEN[r.origen]; if (!o) return null;
+  const datos = Object.entries(r.datos || {}).filter(([, v]) => v != null && String(v).trim() !== "");
+  return h("a", { class: "res", href: o.enlace(r) },
+    h("div", { class: "res-cab" },
+      h("strong", { text: r.titulo || r.id }),
+      r.estado ? h("span", { class: "tag", text: ESTADO[r.estado] || r.estado }) : null),
+    r.numero ? h("div", { class: "peq", text: "N° " + r.numero }) : null,
+    h("dl", { class: "res-datos" },
+      r.local ? [h("dt", { text: "Local" }), h("dd", { text: r.local })] : null,
+      datos.map(([k, v]) => [h("dt", { text: k }), h("dd", { text: String(v) })]),
+      r.fecha ? [h("dt", { text: "Último cambio" }), h("dd", { text: fmtDia(r.fecha) })] : null));
+}
+
+let turno = 0;
+async function buscar(texto){
+  const q = String(texto || "").trim();
+  const cont = $("#resultados"), res = $("#resumen");
+  error(""); cont.replaceChildren(); $("#otras").hidden = true;
+  if (q.length < 3){ res.textContent = ""; error("Escribe al menos 3 letras o números."); return; }
+  const mio = ++turno; const b = $("#b-buscar"); b.disabled = true; res.textContent = "Buscando…";
+  let data = null, err = null;
+  try { ({ data, error: err } = await D.sb.rpc("dito_buscar", { p_texto: q })); } catch(e){ err = e; }
+  if (mio !== turno) return;
+  b.disabled = false;
+  if (err){
+    res.textContent = "";
+    const m = String(err.message || "");
+    error(/al menos 3|muy largo|iniciar sesión/.test(m) ? m : /dito_buscar|schema cache|does not exist/i.test(m) ? "El buscador aún no está activado en la base de datos. Avísale a Experiencia de Clientes." : "No pudimos buscar. Revisa tu conexión e inténtalo de nuevo.");
+    return;
+  }
+  const lista = (data && data.resultados) || [];
+  $("#otras").hidden = false;
+  if (!lista.length){ res.textContent = "No encontramos nada con “" + q + "” en lo que tu perfil puede ver."; return; }
+  res.textContent = (lista.length === 1 ? "1 resultado" : lista.length + " resultados") + (data.tope ? ". Hay más: escribe algo más específico para acotar." : ".");
+  for (const k of Object.keys(ORIGEN)){
+    const g = lista.filter(r => r.origen === k); if (!g.length) continue;
+    cont.append(h("section", { class: "res-grupo" }, h("h2", { text: ORIGEN[k].nombre + " (" + g.length + ")" }), h("div", { class: "res-lista" }, g.map(tarjeta))));
+  }
+}
+
+(async function(){
+  await D.exigirSesion();
+  $("#b-salir").addEventListener("click", () => D.salir());
+  $("#cargando").hidden = true; $("#app").hidden = false;
+  $("#f-buscar").addEventListener("submit", (e) => { e.preventDefault(); const v = $("#q").value; try { sessionStorage.setItem("dito-buscar", v); } catch(_){} buscar(v); });
+  // El texto buscado viaja por sessionStorage (nunca en la dirección: puede ser un RUT).
+  let previo = ""; try { previo = sessionStorage.getItem("dito-buscar") || ""; } catch(_){}
+  if (previo){ $("#q").value = previo; buscar(previo); } else $("#q").focus();
+})();
+</script>
+</body>
+</html>

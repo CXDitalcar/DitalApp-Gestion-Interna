@@ -41,6 +41,10 @@ input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--tierr
 .hero{position:relative;overflow:hidden;background:var(--suave);border:1px solid var(--borde);border-radius:18px;padding:28px 28px 26px;margin-bottom:8px}
 .hero::after{content:"";position:absolute;right:-30px;top:-20px;width:300px;height:220px;background:url(assets/mosaico-rojo-lineal.png) center/260px auto;opacity:.16;pointer-events:none}
 .hero h2{font-size:1.9rem;margin:0 0 4px;position:relative}
+.buscador{position:relative;margin-top:16px;max-width:560px}
+.buscador label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
+.buscador div{display:flex;gap:8px;flex-wrap:wrap}
+.buscador input{flex:1 1 220px;min-height:46px;padding:0 14px;border:1px solid var(--tierra);border-radius:10px;background:#fff;font:400 1rem Inter,sans-serif;color:var(--negro)}
 .sub{color:var(--texto2);margin:0;position:relative}
 .sec{display:flex;align-items:center;gap:10px;font-size:1.05rem;margin:30px 0 12px}
 .sec::before{content:"";width:6px;height:20px;border-radius:3px;background:var(--rojo)}
@@ -100,7 +104,11 @@ footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16
 
   <!-- Inicio -->
   <section id="v-inicio" hidden>
-    <div class="hero"><h2 id="saludo">Hola</h2><p class="sub" id="sub">Elige qué quieres gestionar hoy.</p></div>
+    <div class="hero"><h2 id="saludo">Hola</h2><p class="sub" id="sub">Elige qué quieres gestionar hoy.</p>
+      <form id="f-buscar" class="buscador" role="search" hidden>
+        <label for="q-buscar">Seguimiento: busca por NV, RUT, N° de ticket o solicitud</label>
+        <div><input id="q-buscar" type="search" maxlength="80" autocomplete="off" placeholder="Ej.: 12.345.678-9 o NV 88123"><button class="btn pri" type="submit">Buscar</button></div>
+      </form></div>
     <div class="msg err" id="aviso" role="status" hidden></div>
     <div id="procesos">
       <section class="grupo">
@@ -176,6 +184,10 @@ footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16
     // Proceso asignado directamente por un administrador (perfil en Devoluciones): se ve aunque falte el cargo.
     let tieneDev = false;
     if (!p.admin){ try { const { data } = await D.sb.from("dito_dev_equipo").select("id").eq("id", session.user.id).maybeSingle(); tieneDev = !!data; } catch(e){} }
+    const fb = $("#f-buscar");
+    if (!fb.dataset.listo){ fb.dataset.listo = "1"; fb.addEventListener("submit", (e) => { e.preventDefault(); const v = $("#q-buscar").value.trim(); if (v.length < 3){ $("#q-buscar").focus(); return; }
+      try { sessionStorage.setItem("dito-buscar", v); } catch(_){} location.href = "seguimiento/"; }); }
+    fb.hidden = sinRol && !tieneDev;
     if (sinRol && tieneDev){
       document.querySelectorAll("#procesos .grupo").forEach(g => g.hidden = !g.querySelector("#c-devoluciones")); $("#nota-nuc").hidden = true;
       $("#sub").textContent = "Tu cuenta aún no tiene un rol asignado.";

@@ -918,6 +918,7 @@ function actualizarBanda(){
    ===================================================================== */
 const VISTAS = ["bandeja","casos","indicadores","protocolo","cliente","equipo"];
 function vistaActual(){ const v = (location.hash || "").replace(/^#/, ""); return VISTAS.includes(v) ? v : "bandeja"; }
+let casoPorEnlace = new URLSearchParams(location.search).get("caso");   // llega desde Seguimiento
 function abrirDetalle(id){ S.detalle = id; render(); window.scrollTo(0, 0); const t = $("#detalle-titulo"); if (t) t.focus(); }
 
 function render(sinResolver){
@@ -926,6 +927,7 @@ function render(sinResolver){
   for (const x of VISTAS){ const a = $("#nav-" + x); if (a){ if (x === v && !S.detalle) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); } }
   if (!S.listo){ app.dataset.vista = "carga"; app.replaceChildren(h("div", { class: "vacio" }, h("p", { text: "Conectando…" }), h("small", { text: "Si no hay conexión con la base de datos, se mostrarán casos de ejemplo en unos segundos." }))); return; }
   if (S.ci){ if (app.dataset.vista !== "ci" || !$("#ci-raiz")) vistaCI(app); return; }   // el panel abierto no se reconstruye por snapshots
+  if (casoPorEnlace && caso(casoPorEnlace)){ S.detalle = casoPorEnlace; casoPorEnlace = null; history.replaceState(null, "", location.pathname + location.hash); }
   if (S.detalle && !caso(S.detalle)) S.detalle = null;
   const activo = document.activeElement;
   const idFoco = (activo && app.contains(activo) && activo.id) ? activo.id : null;
