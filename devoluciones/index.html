@@ -48,6 +48,15 @@ a{color:var(--rojo)}
 .perfilbar select,.perfilbar input{font:inherit;font-size:.9rem;background:var(--crema);color:var(--negro);border:1px solid var(--arena);border-radius:var(--radio);padding:6px 8px;min-width:0;max-width:100%}
 .perfilbar .nota-perfil{flex-basis:100%;margin:0 0 4px;font-size:.75rem;color:var(--crema);opacity:.9}
 .perfilbar .quien{font-size:.95rem}
+.perfilbar .det{font-size:.78rem;margin-top:2px;opacity:.9}
+.perfilbar .etq{display:inline-block;border:1px solid rgba(255,254,241,.6);border-radius:999px;padding:0 8px;font-size:.78rem;margin:2px 4px 0 0}
+.perfilbar fieldset.vc{border:1px solid rgba(255,254,241,.4);border-radius:var(--radio);padding:4px 10px 6px;margin:0;min-width:0;max-width:100%}
+.perfilbar fieldset.vc legend{font-size:.75rem;padding:0 4px}
+.perfilbar .vc-chk{display:inline-flex;align-items:center;gap:4px;margin:2px 12px 2px 0}
+.perfilbar .vc-chk label{margin:0;font-size:.8rem}
+.perfilbar .vc-chk input{width:18px;height:18px;padding:0}
+.banda.sim{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:#F3E3C3;border-left:6px solid var(--rojo);position:sticky;top:0;z-index:30}
+.banda.sim[hidden]{display:none}
 .cli-form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 4px;max-width:480px}
 .cli-card{max-width:480px;margin:16px auto 24px 0;background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio);padding:16px}
 .cli-estado{background:var(--crema);border:1px solid var(--tierra);border-radius:var(--radio);padding:12px;margin:14px 0}
@@ -215,11 +224,12 @@ dialog textarea.copia{width:100%;min-height:200px;font:inherit;font-size:.85rem}
       <a href="#indicadores" id="nav-indicadores">Indicadores</a>
       <a href="#protocolo" id="nav-protocolo">Protocolo</a>
       <a href="#cliente" id="nav-cliente">Vista cliente</a>
-      <a href="#equipo" id="nav-equipo" hidden>Equipo</a>
+      <a href="../admin/" id="nav-asignar" hidden>Asignar procesos</a>
     </nav>
     <div class="perfilbar" id="perfilbar"></div>
   </div>
 </header>
+<div class="banda sim" id="banda-sim" role="status" hidden></div>
 <div class="banda" id="banda" role="status" hidden></div>
 <main class="wrap" id="app"></main>
 <div id="toasts" role="status" aria-live="polite"></div>
@@ -242,7 +252,10 @@ const TIPOS_TICKET = { devolucion: { etiqueta: "Devolución por anulación de ve
 const ESTADOS = ["Registrado","Enviado a Administración","Observado","En aprobación","Aprobado","Pagado"];
 const GRUPOS = ["Stellantis","Astara","Geely","Chery"];
 const GERENTES = { "Stellantis":"Daniela Velazco", "Astara":"Cristopher Reinoso", "Geely":"Javier Valencia", "Chery":"Marcelo Norambuena" };
-const LOCALES = ["Norte","Vespucio","Alameda","Tobalaba","Center Nuevos","Center Usados","Cantagallo","Costanera Astara","Stellantis Costanera","Geely Costanera","Florida"];
+// LOCALES y MARCAS son las MISMAS listas de Administración (admin/index.html): así el alcance de cada ficha calza con los casos.
+// Los casos guardados con nombres antiguos de local se siguen mostrando con su texto.
+const LOCALES = ["Cantagallo","Chery Norte","Geely Norte","Chery Alameda","Geely Alameda","Stellantis Nueva Tobalaba","KGM-JMC Nueva Tobalaba","Seminuevos Nueva Tobalaba","BYD Nueva Tobalaba","Chery-MMC Tobalaba","Geely Tobalaba","Chery-Renault Vespucio","Seminuevos Florida","Geely Florida","Chery Florida","Stellantis Costanera","Astara Costanera","Geely Costanera"];
+const MARCAS = ["Fiat","Jeep","RAM","Peugeot","Citroën","Leapmotor","Chery","Mitsubishi","Renault","Nissan","JMC","KGM","GAC","Geely","BYD"];
 const FORMAS_PAGO = ["Transferencia","Tarjeta","Efectivo","Cheque","Crédito","Mixto"];
 const MEDIOS_PAGO = ["Transferencia","Cheque depositado"];
 const MSG_ERR = "No se pudo guardar. Puede que tu acceso sea solo de lectura.";
@@ -265,20 +278,21 @@ const CONDICIONES = [
   { id:"entregado", txt:"El vehículo fue entregado", activa:"activa el documento 9" },
   { id:"tercero", txt:"Paga un tercero o la cuenta no es del titular", activa:"activa el documento 10" }
 ];
-const PERFILES = [
-  { id:"vendedor", label:"Vendedor", fijo:null, pide:["nombre","local"] },
-  { id:"jefe", label:"Jefe de local", fijo:null, pide:["local"] },
-  { id:"gerente", label:"Gerente de grupo/marca", fijo:null, pide:["grupo"] },
-  { id:"web", label:"Jefa Web", fijo:"Pilar Martínez", pide:[] },
-  { id:"coord", label:"Coordinadora de Devoluciones", fijo:"Angely Algarín", pide:[] },
-  { id:"calculo", label:"Cálculo del monto", fijo:"Michelle Ulloa", pide:[] },
-  { id:"aprob", label:"Aprobación", fijo:"Félix Llorente", pide:[] },
-  { id:"nc", label:"Nota de crédito", fijo:"Sebastián García", pide:[] },
-  { id:"pago", label:"Pago", fijo:"Maximiliano Roa", pide:[] },
-  { id:"gcom", label:"Gerencia Comercial", fijo:"Francisca Leone", pide:[] },
-  { id:"ggen", label:"Gerencia General (solo lectura)", fijo:"Humberto Leone", pide:[] },
-  { id:"sinperfil", label:"Sin perfil asignado", fijo:null, pide:[], oculto:true }
+/* Procesos que gestiona una persona (reemplazan a los antiguos perfiles). Se asignan en Administración (ficha de cada usuario).
+   alcance: a qué casos aplica. Las claves son las mismas del archivo supabase/008_dito_dev_procesos.sql. */
+const PROCESOS = [
+  { id:"registro", label:"Registro y expediente", alcance:"locales", resp:"Vendedor de la venta" },
+  { id:"registro_web", label:"Registro web", alcance:"todos", resp:"Pilar Martínez" },
+  { id:"validacion_local", label:"Validación del local", alcance:"locales", resp:"Jefe de local" },
+  { id:"revision", label:"Revisión del expediente", alcance:"todos", resp:"Angely Algarín" },
+  { id:"calculo", label:"Cálculo del monto", alcance:"todos", resp:"Michelle Ulloa" },
+  { id:"aprobacion", label:"Aprobación", alcance:"todos", resp:"Félix Llorente" },
+  { id:"nota_credito", label:"Nota de crédito", alcance:"todos", resp:"Sebastián García" },
+  { id:"pago", label:"Pago", alcance:"todos", resp:"Maximiliano Roa" },
+  { id:"seguimiento", label:"Seguimiento y escalamiento", alcance:"marcas", resp:"Gerente de grupo/marca y Francisca Leone" }
 ];
+const PROC_IDS = PROCESOS.map(p => p.id);
+const procDe = (k) => PROCESOS.find(p => p.id === k) || null;
 const SEMAFOROS = {
   verde: { label:"Verde", rango:"Día 0 a 4", avisa:"Se enteran Angely Algarín y el jefe de local.", accion:"Flujo normal, seguimiento diario. Si el cálculo del monto no llega en 24 h hábiles, alerta inmediata a Félix Llorente." },
   amarillo: { label:"Amarillo", rango:"Día 5 a 7", avisa:"Además, el gerente de grupo/marca.", accion:"Llama al jefe de local y a Administración el mismo día y destraba el faltante." },
@@ -422,25 +436,46 @@ function dt(iso, hora){ return new Date(parseISO(iso).getFullYear(), parseISO(is
    3. ESTADO Y PREFERENCIAS
    ===================================================================== */
 const S = {
-  db: null, casos: [], listo: false, demo: false, errorLectura: false, deCache: false,
+  db: null, casos: [], crudos: [], listo: false, demo: false, errorLectura: false, deCache: false,
   detalle: null,
   ci: null, sample: { listo: false, api: null, caps: null, oculto: false, imgOculto: false },
-  user: null, me: null, userListo: false, equipo: [], equipoListo: false, asignado: null, verComo: null, nombres: {}, uSel: null,
-  u: { perfil: "coord", nombre: "Angely Algarín", local: "", grupo: "Stellantis" },
+  user: null, me: null, userListo: false, nombres: {},
+  perfil: null, perfilListo: false, falta008: false,
+  personas: [], personasListo: false, personasPedido: false,
+  ctx: ctxVacio(), ctxUid: null, simulando: false, adminReal: false, verComo: null,
   filtros: { sem: "", texto: "", estado: "", semaforo: "", local: "", grupo: "", abiertos: "" }
 };
 const guardando = new Set();
-const LS_PERFIL = "ditalcar.devoluciones.perfil", LS_FILTROS = "ditalcar.devoluciones.filtros";
+const LS_VERCOMO = "ditalcar.devoluciones.vercomo", LS_FILTROS = "ditalcar.devoluciones.filtros";
 function lsGet(k){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
 function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
-function perfilDef(id){ return PERFILES.find(p => p.id === (id || S.u.perfil)) || PERFILES[0]; }
-function guardarPrefs(){ lsSet(LS_PERFIL, S.uSel || S.u); lsSet(LS_FILTROS, S.filtros); }
-function cargarPrefs(){
-  const p = lsGet(LS_PERFIL);
-  if (p && p.perfil !== "sinperfil" && PERFILES.some(x => x.id === p.perfil)){
-    S.u = { perfil: p.perfil, nombre: String(p.nombre || ""), local: LOCALES.includes(p.local) ? p.local : "", grupo: GRUPOS.includes(p.grupo) ? p.grupo : "Stellantis" };
+/* Contexto efectivo: lo que manda en la bandeja, los botones y las acciones.
+   procesos (Set de claves), locales y marcas (de la ficha), admin y consulta. */
+function ctxVacio(){ return { procesos: new Set(), locales: [], marcas: [], admin: false, consulta: false }; }
+const listaValida = (a, ok) => (Array.isArray(a) ? a : []).filter((v, i, ar) => ok.includes(v) && ar.indexOf(v) === i);
+const normMarca = (s) => String(s == null ? "" : s).trim().toLowerCase();
+/* Ficha (de miPerfil o de dito_usuarios) -> contexto. Solo consulta anula los procesos; Administrador pasa todo. */
+function ctxDe(e){
+  const x = ctxVacio(); if (!e) return x;
+  if (e.admin){ x.admin = true; return x; }
+  if (e.consulta){ x.consulta = true; return x; }
+  (Array.isArray(e.procesos) ? e.procesos : []).forEach(k => { if (PROC_IDS.includes(k)) x.procesos.add(k); });
+  x.locales = (Array.isArray(e.locales) ? e.locales : []).slice();
+  x.marcas = (Array.isArray(e.marcas) ? e.marcas : []).slice();
+  return x;
+}
+function sanearVerComo(v){
+  if (!v || typeof v !== "object") return null;
+  if (v.tipo === "persona" && typeof v.id === "string" && v.id) return { tipo: "persona", id: v.id };
+  if (v.tipo === "combo"){
+    const consulta = v.consulta === true;
+    return { tipo: "combo", procesos: consulta ? [] : listaValida(v.procesos, PROC_IDS), consulta, locales: listaValida(v.locales, LOCALES), marcas: listaValida(v.marcas, MARCAS) };
   }
-  S.uSel = S.u;
+  return null;
+}
+function guardarPrefs(){ lsSet(LS_FILTROS, S.filtros); }
+function cargarPrefs(){
+  S.verComo = sanearVerComo(lsGet(LS_VERCOMO));
   const f = lsGet(LS_FILTROS);
   if (f && typeof f === "object") for (const k in S.filtros) if (typeof f[k] === "string") S.filtros[k] = f[k];
 }
@@ -512,6 +547,7 @@ function iniciarDatos(){
   if (!tieneClaude){ entrarDemo(); return; }
   iniciarUsuario();
   iniciarSample();
+  iniciarPerfil();
   let porTimeout = false;
   timerDemo = setTimeout(() => { if (!S.listo){ porTimeout = true; entrarDemo(); } }, 10000);
   let p;
@@ -520,25 +556,40 @@ function iniciarDatos(){
     if (S.demo && !porTimeout) return;
     if (!db){ entrarDemo(); return; }
     // La base llegó tarde: se sale de la demostración y se muestran los casos reales.
-    if (S.demo){ S.demo = false; S.listo = false; S.casos = []; S.detalle = null; sincronizar(true); }
+    if (S.demo){ S.demo = false; S.listo = false; S.crudos = []; S.casos = []; S.detalle = null; sincronizar(true); }
     S.db = db;
     try {
       db.collection("casos").onSnapshot((snap) => {
         if (S.demo) return;
         clearTimeout(timerDemo);
-        S.casos = snap.docs.map(d => normalizar(d.id, d.data()));
+        S.crudos = snap.docs.map(d => normalizar(d.id, d.data()));
+        filtrarCasos();
         S.listo = true; S.errorLectura = false;
         S.deCache = !!(snap.metadata && snap.metadata.fromCache);
         render();
       }, () => { S.errorLectura = true; entrarDemo(); });
     } catch(e){ S.errorLectura = true; entrarDemo(); return; }
-    try {
-      db.collection("equipo").onSnapshot((snap) => {
-        S.equipo = snap.docs.map(d => Object.assign({ id: d.id }, clone(d.data()))).filter(x => PERFILES.some(q => q.id === x.perfil && !q.oculto));
-        S.equipoListo = true; sincronizar();
-      }, () => { S.equipo = []; S.equipoListo = true; sincronizar(); });
-    } catch(e){ S.equipoListo = true; sincronizar(); }
   });
+}
+/* Procesos de la persona: salen de su ficha de Administración (DITO.miPerfil), no de una colección propia del módulo.
+   Si la base aún no tiene el archivo 008 (sin dev_procesos), se trata como "sin procesos". */
+async function iniciarPerfil(){
+  let p = null;
+  try { p = await window.DITO.miPerfil(); } catch(e){ p = null; }
+  S.perfil = p; S.perfilListo = true;
+  S.falta008 = !!(p && p.registrado === true && !Array.isArray(p.dev_procesos));
+  sincronizar(true);
+}
+/* Solo administradores (la base solo les deja leer toda la nómina): personas activas con procesos o Solo consulta, para "Ver como…". */
+async function cargarPersonas(){
+  let lista = [];
+  try {
+    const r = await window.DITO.sb.from("dito_usuarios").select("id,nombre,email,auth_id,locales,marcas,dev_procesos,dev_consulta,activo").eq("activo", true);
+    if (r.error){ if (r.error.code === "42703" || /dev_procesos|dev_consulta/.test(String(r.error.message || ""))) S.falta008 = true; }
+    else lista = (r.data || []).filter(u => (Array.isArray(u.dev_procesos) && u.dev_procesos.length > 0) || u.dev_consulta === true);
+  } catch(e){}
+  S.personas = lista; S.personasListo = true;
+  sincronizar(true);
 }
 /* Capacidad "user": puede tardar o ser null; la página no espera por ella. */
 function iniciarUsuario(){
@@ -560,7 +611,7 @@ function entrarDemo(){
   if (S.demo) return;
   clearTimeout(timerDemo);
   S.demo = true; S.db = null; S.listo = true;
-  S.casos = casosDemo();
+  S.crudos = casosDemo(); S.casos = S.crudos.slice();
   sincronizar(true);
 }
 function casosDemo(){
@@ -645,7 +696,7 @@ async function aplicar(id, fn, btn){
   if (guardando.has(id)) return fallo("Hay un guardado en curso para este caso. Intente de nuevo en un momento.");
   const r = fn(clone(c0));
   if (!r || r.error) return fallo((r && r.error) || "No se pudo preparar el cambio.");
-  const entrada = nuevaEntrada(r.accion);
+  const entrada = nuevaEntrada(r.accion, r.por, c0);
   const upd = Object.assign({}, r.cambios, { historial: c0.historial.concat([entrada]) });
   guardando.add(id); if (btn) btn.disabled = true;
   try {
@@ -658,9 +709,6 @@ async function aplicar(id, fn, btn){
     guardando.delete(id); if (btn) btn.disabled = false; render();
   }
 }
-/* En modo cuenta solo se guarda el id de la persona (uid); el nombre se resuelve al dibujar. */
-function autor(){ return cuentaActiva() ? { nombre: "", uid: S.me.id } : { nombre: S.u.nombre || "(sin nombre)" }; }
-function nuevaEntrada(accion){ const a = autor(); const e = { ts: ahoraISO(), perfil: perfilDef().label, nombre: a.nombre, accion }; if (a.uid) e.uid = a.uid; return e; }
 /* El N° de ticket no es correlativo: 8 caracteres al azar, porque el cliente consulta solo con ese número.
    El servidor lo valida y, si hiciera falta, asigna otro. */
 function siguienteNumero(anio){
@@ -680,11 +728,11 @@ async function crearCaso(datos, conCarga){
       montoCalculado: null, calculadoEl: null, aprobadoEl: null,
       reversaFinanciera: datos.condiciones.credito ? "Pendiente" : null, notaCredito: null, pago: null,
       motivoAtraso: "", reclamo: false, avisos: [],
-      historial: [nuevaEntrada("Registró el caso " + numero + (conCarga ? " (con carga inteligente)" : ""))],
+      historial: [nuevaEntrada("Registró el caso " + numero + (conCarga ? " (con carga inteligente)" : ""), ["registro","registro_web"])],
       creado: ahora
     });
     if (!S.demo && S.db) await S.db.doc("casos/" + id).set(doc);
-    if (!caso(id)) S.casos.push(normalizar(id, doc));
+    if (!S.crudos.some(c => c.id === id)) agregarCaso(normalizar(id, doc));
     return { ok: true, id, numero };
   } catch(e){
     return { error: MSG_ERR };
@@ -692,56 +740,98 @@ async function crearCaso(datos, conCarga){
 }
 
 /* =====================================================================
-   6. PERMISOS POR PERFIL
+   6. PERMISOS POR PROCESO
+   Un solo "contexto efectivo" (S.ctx) manda en la bandeja, los botones y las acciones:
+   { procesos:Set, locales:[], marcas:[], admin, consulta }.
+   Administrador pasa todas las revisiones de proceso y de alcance; Solo consulta no pasa ninguna.
+   Los procesos, locales y marcas salen de la ficha de la persona (Administración); aquí nadie se los elige.
    ===================================================================== */
 function modo(){
-  if (S.demo || !window.claude) return "selector";
+  if (S.demo || !window.claude) return "demo";
   if (!S.userListo) return "cargando";
-  return (S.me && S.me.id && S.user) ? "cuenta" : "selector";
+  return (S.me && S.me.id && S.user) ? "cuenta" : "anonimo";
 }
 const cuentaActiva = () => modo() === "cuenta";
-const esAdmin = () => cuentaActiva() && !!S.me.canEdit;
-const miNombre = () => cuentaActiva() ? (S.me.name || "Tú") : S.u.nombre;
+const miNombre = () => cuentaActiva() ? (S.me.name || "Tú") : (modo() === "demo" ? "Demostración" : "");
 function nombreVendedor(c){ return (c.vendedorUid && S.nombres[c.vendedorUid]) || c.vendedor || (c.vendedorUid ? "Vendedor (nombre no visible)" : "Sin vendedor asignado"); }
 function nombreDe(id){ return S.nombres[id] || "Persona sin nombre visible"; }
-const perfilEs = (...ids) => ids.includes(S.u.perfil);
-const puedeRegistrar = () => perfilEs("vendedor","web");
-const puedeCarga = () => perfilEs("vendedor","web","jefe","coord","nc","pago");
-const puedeDatos = (c) => perfilEs("coord") || (perfilEs("vendedor","jefe") && ["Registrado","Observado"].includes(c.estado) && alcance(c));
-const puedeNC = (c) => perfilEs("nc") && !!c.condiciones.factura && ["En aprobación","Aprobado"].includes(c.estado);
-const puedePago = (c) => perfilEs("pago","coord") && c.estado === "Aprobado";
-const puedeActualizarCaso = (c) => puedeDatos(c) || puedeChecklist(c) || puedeNC(c) || puedePago(c);
-const puedeChecklist = (c) => perfilEs("vendedor","jefe") && ["Registrado","Observado"].includes(c.estado);
-const puedeEntregar = (c) => perfilEs("vendedor","jefe") && c.estado === "Observado";
-function puedeAviso(tipo){ return perfilEs("coord") || (perfilEs("vendedor") && tipo === "dia0") || (perfilEs("gcom") && tipo === "rojo"); }
-function alcance(c){
-  const u = S.u;
-  switch (u.perfil){
-    case "vendedor":
-      if (cuentaActiva()) return c.vendedorUid === S.me.id || (!c.vendedorUid && !!u.local && c.local === u.local);
-      return (!!u.local && c.local === u.local) || (!!norm(u.nombre) && norm(c.vendedor) === norm(u.nombre));
-    case "jefe": return !!u.local && c.local === u.local;
-    case "gerente": return c.grupo === u.grupo;
-    default: return true;
-  }
+function estadoPermisos(){
+  const m = modo();
+  if (m === "cargando" || (m === "cuenta" && !S.perfilListo && !S.adminReal)) return "cargando";
+  if (m === "anonimo") return "anonimo";
+  const x = S.ctx;
+  return x.admin ? "admin" : x.consulta ? "consulta" : x.procesos.size ? "procesos" : "sin";
 }
+/* Texto legible de lo que gestiona alguien (sirve para el contexto y para cada persona de la lista de "Ver como"). */
+function textoPermisos(x){
+  if (x.admin) return "Administrador";
+  if (x.consulta) return "Solo consulta";
+  const ps = PROCESOS.filter(p => x.procesos.has(p.id)).map(p => p.label);
+  if (!ps.length) return "Sin procesos asignados";
+  const extra = [];
+  if (x.locales.length) extra.push("Locales: " + x.locales.join(", "));
+  if (x.procesos.has("seguimiento")) extra.push("Marcas: " + (x.marcas.length ? x.marcas.join(", ") : "todas"));
+  return ps.join(", ") + (extra.length ? " · " + extra.join(" · ") : "");
+}
+const tiene = (k) => S.ctx.admin || S.ctx.procesos.has(k);
+function alcanceProceso(k, c){
+  const x = S.ctx;
+  if (x.admin || !c) return true;
+  if (k === "registro") return (!!S.ctxUid && c.vendedorUid === S.ctxUid) || (!c.vendedorUid && x.locales.includes(c.local));
+  if (k === "validacion_local") return x.locales.includes(c.local);
+  if (k === "seguimiento") return !x.marcas.length || x.marcas.some(m => normMarca(m) === normMarca(c.marca));
+  return true;
+}
+const habil = (k, c) => tiene(k) && alcanceProceso(k, c);
+const algunoHabil = (ks, c) => ks.some(k => habil(k, c));
+const enBorrador = (c) => ["Registrado","Observado"].includes(c.estado);
+const puedeRegistrar = () => tiene("registro") || tiene("registro_web");
+const puedeCarga = () => ["registro","registro_web","validacion_local","revision","nota_credito","pago"].some(tiene);
+const puedeChecklist = (c) => enBorrador(c) && algunoHabil(["registro","validacion_local"], c);
+const puedeDatos = (c) => habil("revision", c) || puedeChecklist(c);
+const puedeNC = (c) => habil("nota_credito", c) && !!c.condiciones.factura && ["En aprobación","Aprobado"].includes(c.estado);
+const puedePago = (c) => algunoHabil(["pago","revision"], c) && c.estado === "Aprobado";
+const puedeActualizarCaso = (c) => puedeDatos(c) || puedeChecklist(c) || puedeNC(c) || puedePago(c);
+const puedeEntregar = (c) => puedeChecklist(c) && c.estado === "Observado";
+function puedeAviso(tipo, c){ return habil("revision", c) || (tipo === "dia0" && habil("registro", c)) || (tipo === "rojo" && habil("seguimiento", c)); }
+/* Casos que la persona ve: unión de los alcances de sus procesos (Administrador y Solo consulta ven todos). */
+function alcance(c){
+  const x = S.ctx;
+  if (x.admin || x.consulta) return true;
+  for (const k of x.procesos) if (alcanceProceso(k, c)) return true;
+  return false;
+}
+/* "Te toca actuar": unión, sin duplicados, de lo que cada proceso deja pendiente. */
 function toca(c){
   if (!abierto(c)) return false;
-  const d = diasCaso(c);
-  switch (S.u.perfil){
-    case "vendedor": return alcance(c) && ((c.estado === "Registrado" && !checklistCompleto(c)) || (c.estado === "Observado" && c.faltantes.some(f => !f.entregado && f.quien === "Vendedor")));
-    case "jefe": return alcance(c) && (c.estado === "Registrado" || c.estado === "Observado");
-    case "coord": return revisionPendiente(c);
-    case "calculo": return c.estado === "En aprobación" && c.montoCalculado == null;
-    case "aprob": return c.estado === "En aprobación" && c.montoCalculado != null;
-    case "nc": return !!c.condiciones.factura && !c.notaCredito && ["En aprobación","Aprobado"].includes(c.estado);
-    case "pago": return c.estado === "Aprobado";
-    case "gerente": return c.grupo === S.u.grupo && d >= 5;
-    case "gcom": return d >= 8;
-    case "ggen": return d >= 10;
-    case "web": return c.origen === "web";
-    default: return false;
-  }
+  const x = S.ctx; if (x.consulta) return false;
+  const d = diasCaso(c), e = c.estado;
+  if (habil("registro", c) && ((e === "Registrado" && !checklistCompleto(c)) || (e === "Observado" && c.faltantes.some(f => !f.entregado && f.quien === "Vendedor")))) return true;
+  if (habil("validacion_local", c) && (e === "Registrado" || e === "Observado")) return true;
+  if (habil("registro_web", c) && c.origen === "web") return true;
+  if (habil("revision", c) && revisionPendiente(c)) return true;
+  if (habil("calculo", c) && e === "En aprobación" && c.montoCalculado == null) return true;
+  if (habil("aprobacion", c) && e === "En aprobación" && c.montoCalculado != null) return true;
+  if (habil("nota_credito", c) && !!c.condiciones.factura && !c.notaCredito && ["En aprobación","Aprobado"].includes(e)) return true;
+  if (habil("pago", c) && e === "Aprobado") return true;
+  if (habil("seguimiento", c) && d >= 5) return true;
+  return false;
+}
+/* Etiqueta para el historial: proceso que habilitó la acción (el primero que la permite) o Administrador. */
+function etiquetaAccion(ks, c){
+  const x = S.ctx;
+  if (x.admin) return "Administrador";
+  for (const k of (ks && ks.length ? ks : PROC_IDS)) if (habil(k, c)) return procDe(k).label;
+  for (const p of PROCESOS) if (x.procesos.has(p.id)) return p.label;
+  return x.consulta ? "Solo consulta" : "Sin procesos";
+}
+/* En modo cuenta solo se guarda el id de la persona (uid); el nombre se resuelve al dibujar. Siempre el uid real:
+   si un administrador está simulando, lo que haga queda a su nombre. */
+function autor(){ return cuentaActiva() ? { nombre: "", uid: S.me.id } : { nombre: "Demostración" }; }
+function nuevaEntrada(accion, ks, c){
+  const a = autor();
+  const e = { ts: ahoraISO(), perfil: etiquetaAccion(ks, c), nombre: a.nombre, accion: accion + (S.simulando ? " (como administrador)" : "") };
+  if (a.uid) e.uid = a.uid; return e;
 }
 
 /* =====================================================================
@@ -827,79 +917,123 @@ async function copiar(texto, titulo){
 }
 
 /* =====================================================================
-   8. ENCABEZADO: PERFIL
+   8. ENCABEZADO: PROCESOS Y "VER COMO…"
+   Nadie elige sus procesos: solo un administrador los asigna, en Administración (ficha de cada usuario).
+   "Ver como…" existe solo para administradores.
    ===================================================================== */
-function cambiarPerfil(id){
-  const prevFijo = perfilDef().fijo;
-  S.u.perfil = id;
-  const p = perfilDef();
-  if (p.fijo) S.u.nombre = p.fijo;
-  else if (id === "gerente") S.u.nombre = GERENTES[S.u.grupo];
-  else if (S.u.nombre === prevFijo || Object.values(GERENTES).includes(S.u.nombre)) S.u.nombre = "";
-  S.detalle = null;
-  guardarPrefs(); sincronizar(true);
-}
-/* Perfil efectivo según quién mira (demostración, modo cuenta o selector libre). */
+const nombrePersona = (p) => p.nombre || p.email || "Persona sin nombre";
+const ordenPersonas = () => S.personas.slice().sort((a, b) => nombrePersona(a).localeCompare(nombrePersona(b)));
+const ctxDePersona = (p) => ctxDe({ procesos: p.dev_procesos, consulta: p.dev_consulta === true, locales: p.locales, marcas: p.marcas });
+/* Contexto efectivo según quién mira y, si es administrador, lo que esté simulando. */
 function recalcPerfil(){
-  const m = modo();
-  if (m === "selector"){ S.u = S.uSel; return; }
-  S.asignado = (S.me && S.me.id && S.equipo.find(x => x.id === S.me.id)) || null;
-  let base;
-  if (m === "cargando" || !S.equipoListo) base = { perfil: "sinperfil" };
-  else if (esAdmin()) base = S.verComo || S.asignado || { perfil: "coord" };
-  else base = S.asignado || { perfil: "sinperfil" };
-  S.u = { perfil: base.perfil, nombre: "", local: LOCALES.includes(base.local) ? base.local : "", grupo: GRUPOS.includes(base.grupo) ? base.grupo : "Stellantis" };
+  const m = modo(), p = S.perfil;
+  S.simulando = false; S.ctxUid = (m === "cuenta" && S.me && S.me.id) ? S.me.id : null;
+  if (m === "demo") S.adminReal = true;
+  else if (m === "cuenta") S.adminReal = S.me.canEdit === true || !!(p && p.admin === true);
+  else S.adminReal = false;
+  let real;
+  if (S.adminReal) real = ctxDe({ admin: true });
+  else if (m === "cuenta" && S.perfilListo && p && p.registrado !== false && p.activo !== false && Array.isArray(p.dev_procesos))
+    real = ctxDe({ procesos: p.dev_procesos, consulta: p.dev_consulta === true, locales: p.locales, marcas: p.marcas });
+  else real = ctxVacio();
+  S.ctx = real;
+  if (S.adminReal && m === "cuenta" && !S.personasPedido){ S.personasPedido = true; cargarPersonas(); }
+  if (!S.adminReal || !S.verComo) return;
+  const v = S.verComo;
+  if (v.tipo === "persona"){
+    if (m === "demo"){ S.verComo = null; lsSet(LS_VERCOMO, null); return; }
+    if (!S.personasListo) return;
+    const e = S.personas.find(x => x.id === v.id);
+    if (!e){ S.verComo = null; lsSet(LS_VERCOMO, null); return; }   // la persona ya no existe: vuelve a "Yo"
+    S.ctx = ctxDePersona(e); S.ctxUid = e.auth_id || null; S.simulando = true;
+  } else if (v.tipo === "combo"){
+    S.ctx = ctxDe({ procesos: v.procesos, consulta: v.consulta, locales: v.locales, marcas: v.marcas }); S.simulando = true;
+  }
 }
-function etiquetaPerfil(u){
-  const p = perfilDef(u.perfil);
-  return p.label + (p.pide.includes("local") && u.local ? " · local " + u.local : "") + (p.pide.includes("grupo") && u.grupo ? " · grupo " + u.grupo : "");
+/* La base le entrega al administrador todos los casos: al simular, se filtran en pantalla al alcance simulado. */
+function filtrarCasos(){ S.casos = S.simulando ? S.crudos.filter(alcance) : S.crudos.slice(); }
+function agregarCaso(c){ S.crudos.push(c); if (!S.simulando || alcance(c)) S.casos.push(c); }
+function sincronizar(forzar){ recalcPerfil(); filtrarCasos(); renderPerfil(forzar); render(); }
+function fijarVerComo(v){ S.verComo = v ? sanearVerComo(v) : null; lsSet(LS_VERCOMO, S.verComo); S.detalle = null; sincronizar(true); }
+function cambiarTipoVerComo(t){
+  if (t === "persona"){ const p = ordenPersonas()[0]; if (p) fijarVerComo({ tipo: "persona", id: p.id }); else fijarVerComo(null); }
+  else if (t === "combo") fijarVerComo({ tipo: "combo", procesos: [], consulta: false, locales: [], marcas: [] });
+  else fijarVerComo(null);
 }
-function sincronizar(forzar){ recalcPerfil(); renderPerfil(forzar); render(); }
-function verComo(cambios){
-  const base = S.verComo || { perfil: S.u.perfil, local: S.u.local, grupo: S.u.grupo };
-  S.verComo = Object.assign({}, base, cambios); S.detalle = null; sincronizar(true);
+function casillaVC(id, txt, marcado, onCambio){
+  return h("div", { class: "vc-chk" }, h("input", { type: "checkbox", id, checked: !!marcado, onchange: (e) => onCambio(e.target.checked) }), h("label", { for: id, text: txt }));
+}
+function alternar(lista, valor, on){ const s = lista.filter(x => x !== valor); if (on) s.push(valor); return s; }
+function controlVerComo(){
+  const v = S.verComo, demo = modo() === "demo", tipo = v ? v.tipo : "yo";
+  const opciones = [["yo", "Yo (administrador)"]]; if (!demo) opciones.push(["persona", "Una persona"]); opciones.push(["combo", "Una combinación"]);
+  const out = [h("div", null, h("label", { for: "sel-vercomo", text: "Ver como…" }),
+    h("select", { id: "sel-vercomo", value: tipo, onchange: (e) => cambiarTipoVerComo(e.target.value) },
+      opciones.map(([k, t]) => h("option", { value: k, text: t, disabled: k === "persona" && !S.personas.length }))))];
+  if (tipo === "persona"){
+    const gente = ordenPersonas(), e = gente.find(x => x.id === v.id);
+    out.push(h("div", null, h("label", { for: "sel-persona", text: "Persona" }),
+      h("select", { id: "sel-persona", value: v.id, onchange: (ev) => fijarVerComo({ tipo: "persona", id: ev.target.value }) },
+        gente.map(x => h("option", { value: x.id, text: nombrePersona(x) })))));
+    if (e) out.push(h("p", { class: "nota-perfil", id: "vc-resumen", text: textoPermisos(ctxDePersona(e)) }));
+  } else if (tipo === "combo"){
+    const act = (cambios) => fijarVerComo(Object.assign({}, v, cambios));
+    const hay = (k) => v.procesos.includes(k);
+    out.push(h("fieldset", { id: "vc-combo", class: "vc" }, h("legend", { text: "Procesos de la combinación" }),
+      PROCESOS.map(p => casillaVC("vc-proc-" + p.id, p.label, hay(p.id), (on) => act({ procesos: alternar(v.procesos, p.id, on), consulta: on ? false : v.consulta }))),
+      casillaVC("vc-consulta", "Solo consulta", v.consulta, (on) => act(on ? { consulta: true, procesos: [] } : { consulta: false }))));
+    if (!v.consulta && (hay("registro") || hay("validacion_local")))
+      out.push(h("fieldset", { id: "vc-locales", class: "vc" }, h("legend", { text: "Locales" }),
+        LOCALES.map((l, i) => casillaVC("vc-loc-" + i, l, v.locales.includes(l), (on) => act({ locales: alternar(v.locales, l, on) })))));
+    if (!v.consulta && hay("seguimiento"))
+      out.push(h("fieldset", { id: "vc-marcas", class: "vc" }, h("legend", { text: "Marcas (sin marcar = todas)" }),
+        MARCAS.map((g, i) => casillaVC("vc-marca-" + i, g, v.marcas.includes(g), (on) => act({ marcas: alternar(v.marcas, g, on) })))));
+  }
+  return out;
 }
 let sigPerfil = "";
 function renderPerfil(forzar){
-  const m = modo(), u = S.u, p = perfilDef();
+  const m = modo(), x = S.ctx;
   $("#btn-registrar").hidden = !puedeRegistrar();
   $("#btn-carga").hidden = !puedeCarga();
-  $("#nav-equipo").hidden = !esAdmin();
-  const sig = JSON.stringify([m, u.perfil, u.local, u.grupo, S.me && S.me.id, S.me && S.me.name, S.me && S.me.canEdit, S.equipoListo, !!S.asignado]);
+  $("#nav-asignar").hidden = !(m === "cuenta" && S.adminReal);
+  if (S.ci && !puedeCarga()) cerrarCI();
+  const sig = JSON.stringify([m, S.adminReal, S.perfilListo, S.falta008, S.me && [S.me.id, S.me.name, S.me.canEdit], S.verComo, S.simulando, textoPermisos(x), S.personas.map(p => [p.id, nombrePersona(p)])]);
   if (!forzar && sig === sigPerfil) return;
   sigPerfil = sig;
+  // Franja persistente mientras un administrador simula otra vista
+  const sim = $("#banda-sim");
+  sim.hidden = !S.simulando;
+  sim.replaceChildren();
+  if (S.simulando){
+    const p = (S.verComo && S.verComo.tipo === "persona") ? S.personas.find(y => y.id === S.verComo.id) : null;
+    sim.append(h("span", { id: "sim-texto", text: "Estás viendo como " + (p ? nombrePersona(p) : "combinación de prueba") + ". Lo que hagas queda registrado a tu nombre." }),
+      h("button", { type: "button", class: "btn chico", id: "btn-volver-vista", text: "Volver a mi vista", onclick: () => fijarVerComo(null) }));
+  }
   const bar = $("#perfilbar");
   const activo = document.activeElement, idFoco = (activo && bar.contains(activo) && activo.id) ? activo.id : null;
   bar.replaceChildren();
-  const opciones = PERFILES.filter(x => !x.oculto).map(x => h("option", { value: x.id, text: x.label }));
+  const etq = (t) => h("span", { class: "etq", text: t });
   if (m === "cargando"){
-    bar.append(h("p", { class: "quien", id: "hdr-cargando", text: "Cargando tu perfil…" }));
-  } else if (m === "cuenta"){
-    const etiqueta = !S.equipoListo ? "Cargando tu perfil…" : (S.asignado ? etiquetaPerfil(S.asignado) : "Sin perfil asignado");
-    bar.append(h("div", { class: "quien" }, h("strong", { id: "hdr-nombre", text: S.me.name || "Tú" }), h("div", { id: "hdr-perfil", text: etiqueta })));
-    if (esAdmin()){
-      bar.append(h("div", null, h("label", { for: "sel-perfil", text: "Ver como…" }), h("select", { id: "sel-perfil", value: u.perfil === "sinperfil" ? "coord" : u.perfil, onchange: (e) => verComo({ perfil: e.target.value }) }, opciones)));
-      if (p.pide.includes("local")) bar.append(h("div", null, h("label", { for: "sel-local", text: "Local" }),
-        h("select", { id: "sel-local", value: u.local, onchange: (e) => verComo({ local: e.target.value }) }, h("option", { value: "", text: "Elige un local" }), LOCALES.map(l => h("option", { value: l, text: l })))));
-      if (p.pide.includes("grupo")) bar.append(h("div", null, h("label", { for: "sel-grupo", text: "Grupo/marca" }),
-        h("select", { id: "sel-grupo", value: u.grupo, onchange: (e) => verComo({ grupo: e.target.value }) }, GRUPOS.map(g => h("option", { value: g, text: g + " (" + GERENTES[g] + ")" })))));
-      bar.append(h("p", { class: "nota-perfil", text: "Solo quienes administran la página pueden cambiar de perfil." }));
-    }
+    bar.append(h("p", { class: "quien", id: "hdr-cargando", text: "Cargando tus procesos…" }));
+  } else if (m === "anonimo"){
+    bar.append(h("p", { class: "quien", id: "hdr-perfil", text: "No pudimos identificar tu cuenta, así que solo puedes consultar." }));
   } else {
-    bar.append(h("div", null, h("label", { for: "sel-perfil", text: "Estás viendo como…" }), h("select", { id: "sel-perfil", value: u.perfil, onchange: (e) => cambiarPerfil(e.target.value) }, opciones)));
-    bar.append(h("div", null, h("label", { for: "inp-nombre", text: "Tu nombre" }),
-      h("input", { type: "text", id: "inp-nombre", value: u.nombre, maxlength: "60", autocomplete: "off", oninput: (e) => { S.u.nombre = e.target.value; guardarPrefs(); }, onchange: () => render() })));
-    if (p.pide.includes("local")){
-      bar.append(h("div", null, h("label", { for: "sel-local", text: "Tu local" }),
-        h("select", { id: "sel-local", value: u.local, onchange: (e) => { S.u.local = e.target.value; guardarPrefs(); render(); } },
-          h("option", { value: "", text: "Elige un local" }), LOCALES.map(l => h("option", { value: l, text: l })))));
-    }
-    if (p.pide.includes("grupo")){
-      bar.append(h("div", null, h("label", { for: "sel-grupo", text: "Tu grupo/marca" }),
-        h("select", { id: "sel-grupo", value: u.grupo, onchange: (e) => { S.u.grupo = e.target.value; S.u.nombre = GERENTES[S.u.grupo]; guardarPrefs(); renderPerfil(true); render(); } },
-          GRUPOS.map(g => h("option", { value: g, text: g + " (" + GERENTES[g] + ")" })))));
-    }
-    bar.append(h("p", { class: "nota-perfil", text: "El perfil ordena lo que ves y lo que puedes hacer; no es un control de acceso." }));
+    const nombre = m === "cuenta" ? (S.me.name || "Tú") : "Demostración";
+    const real = S.adminReal ? ctxDe({ admin: true }) : x;   // el encabezado muestra lo real, no lo simulado
+    const det = h("div", { id: "hdr-perfil" });
+    if (S.adminReal) det.append(etq(m === "demo" ? "Administrador (demostración)" : "Administrador"));
+    else if (!S.perfilListo) det.append("Cargando tus procesos…");
+    else if (real.consulta) det.append(etq("Solo consulta"));
+    else if (real.procesos.size){
+      PROCESOS.filter(p => real.procesos.has(p.id)).forEach(p => det.append(etq(p.label)));
+      const extra = [];
+      if (real.locales.length) extra.push("Locales: " + real.locales.join(", "));
+      if (real.procesos.has("seguimiento")) extra.push("Marcas: " + (real.marcas.length ? real.marcas.join(", ") : "todas"));
+      if (extra.length) det.append(h("div", { class: "det", id: "hdr-alcance", text: extra.join(" · ") }));
+    } else det.append(etq("Sin procesos asignados"));
+    bar.append(h("div", { class: "quien" }, h("strong", { id: "hdr-nombre", text: nombre }), det));
+    if (S.adminReal) bar.append(...controlVerComo());
   }
   if (idFoco){ const el = document.getElementById(idFoco); if (el) try { el.focus(); } catch(e){} }
 }
@@ -909,6 +1043,7 @@ function actualizarBanda(){
   if (S.demo && S.errorLectura) partes.push("No se pudo leer la base de datos.");
   if (!S.listo) partes.push("Conectando…");
   if (S.listo && !S.demo && S.deCache) partes.push("Mostrando datos guardados en este dispositivo; puede que no estén al día.");
+  if (S.falta008 && S.adminReal) partes.push("Falta ejecutar el archivo 008 en Supabase.");
   b.hidden = partes.length === 0; b.textContent = partes.join(" ");
   b.className = "banda" + (S.errorLectura ? " error" : "");
 }
@@ -916,7 +1051,7 @@ function actualizarBanda(){
 /* =====================================================================
    9. RENDER POR VISTA
    ===================================================================== */
-const VISTAS = ["bandeja","casos","indicadores","protocolo","cliente","equipo"];
+const VISTAS = ["bandeja","casos","indicadores","protocolo","cliente"];
 function vistaActual(){ const v = (location.hash || "").replace(/^#/, ""); return VISTAS.includes(v) ? v : "bandeja"; }
 let casoPorEnlace = new URLSearchParams(location.search).get("caso");   // llega desde Seguimiento
 function abrirDetalle(id){ S.detalle = id; render(); window.scrollTo(0, 0); const t = $("#detalle-titulo"); if (t) t.focus(); }
@@ -933,10 +1068,6 @@ function render(sinResolver){
   const idFoco = (activo && app.contains(activo) && activo.id) ? activo.id : null;
   if (S.detalle){ app.dataset.vista = "detalle"; app.replaceChildren(vistaDetalle(caso(S.detalle))); }
   else if (v === "casos"){ vistaCasos(app); }
-  else if (v === "equipo"){
-    if (esAdmin()) vistaEquipo(app);
-    else { app.dataset.vista = "equipo-no"; app.replaceChildren(h("h2", { text: "Equipo" }), h("div", { class: "vacio" }, h("p", { text: (S.demo || S.userListo) ? "Esta vista es solo para quienes administran la página." : "Cargando tu perfil…" }))); }
-  }
   else if (v === "cliente"){ vistaCliente(app); }
   else {
     app.dataset.vista = v; app.replaceChildren();
@@ -952,7 +1083,6 @@ function idsEnPantalla(){
   const ids = new Set();
   if (S.me && S.me.id) ids.add(S.me.id);
   S.casos.forEach(c => { if (c.vendedorUid) ids.add(c.vendedorUid); });
-  if (vistaActual() === "equipo") S.equipo.forEach(x => ids.add(x.id));
   const d = S.detalle && caso(S.detalle);
   if (d){ d.historial.concat(d.avisos).forEach(x => { if (x && x.uid) ids.add(x.uid); }); }
   return Array.from(ids);
@@ -970,14 +1100,18 @@ async function resolverNombres(){
 /* ---- Bandeja ---- */
 function ordenar(lista){ return lista.slice().sort((a, b) => diasCaso(b) - diasCaso(a) || a.numero.localeCompare(b.numero)); }
 function vistaBandeja(app){
-  const p = perfilDef();
+  const est = estadoPermisos();
   const vis = S.casos.filter(c => abierto(c) && (toca(c) || alcance(c)));
-  app.append(h("h2", { text: "Mi bandeja" }), h("p", { class: "peq", text: p.label + (miNombre() ? " · " + miNombre() : "") + (S.u.perfil === "gerente" ? " · " + S.u.grupo : "") + (S.u.local && p.pide.includes("local") ? " · local " + S.u.local : "") }));
-  if (modo() === "cargando" || (modo() === "cuenta" && !S.equipoListo)) app.append(h("p", { class: "nota", id: "aviso-perfil", text: "Cargando tu perfil…" }));
-  else if (S.u.perfil === "sinperfil") app.append(h("p", { class: "nota", id: "aviso-perfil", role: "status", text: "Aún no tienes un perfil asignado. Pídeselo a quien administra esta plataforma." }));
+  app.append(h("h2", { text: "Mi bandeja" }), h("p", { class: "peq", id: "bandeja-quien", text: [miNombre(), est === "cargando" ? "" : textoPermisos(S.ctx)].filter(Boolean).join(" · ") }));
+  if (est === "cargando") app.append(h("p", { class: "nota", id: "aviso-perfil", text: "Cargando tus procesos…" }));
+  else if (est === "anonimo") app.append(h("p", { class: "nota", id: "aviso-perfil", role: "status", text: "No pudimos identificar tu cuenta, así que solo puedes consultar." }));
+  else if (est === "sin"){
+    app.append(h("p", { class: "nota", id: "aviso-perfil", role: "status", text: S.simulando ? "La combinación elegida no tiene procesos: marca al menos un proceso o Solo consulta." : "Aún no tienes procesos de Devoluciones asignados. Pídeselos a un administrador." }));
+    return;
+  }
   if (S.casos.length === 0){
     app.append(h("div", { class: "vacio" }, h("p", { text: "Aún no hay casos registrados." }),
-      puedeRegistrar() ? h("button", { type: "button", class: "btn primario", id: "vacio-registrar", onclick: () => dlgCaso(null), text: "Registrar caso" }) : h("small", { text: modo() === "selector" ? "Con tu perfil no puedes registrar casos. Elige Vendedor o Jefa Web para hacerlo." : "Con tu perfil no puedes registrar casos." })));
+      puedeRegistrar() ? h("button", { type: "button", class: "btn primario", id: "vacio-registrar", onclick: () => dlgCaso(null), text: "Registrar caso" }) : null));
     return;
   }
   const fila = h("div", { class: "resumen", role: "group", "aria-label": "Casos abiertos por semáforo" });
@@ -988,13 +1122,13 @@ function vistaBandeja(app){
       onclick: () => { S.filtros.sem = activo ? "" : k; guardarPrefs(); render(); } }, SEMAFOROS[k].label, h("b", { text: String(n) })));
   }
   app.append(fila);
-  if (modo() === "selector" && p.id === "vendedor" && !S.u.local && !norm(S.u.nombre)) app.append(h("p", { class: "nota", text: "Indica tu nombre y tu local en el encabezado para ver tus casos." }));
-  if (modo() === "selector" && p.id === "jefe" && !S.u.local) app.append(h("p", { class: "nota", text: "Elige tu local en el encabezado para ver los casos de tu local." }));
   const pasa = (c) => !S.filtros.sem || semCaso(c) === S.filtros.sem;
   const mias = ordenar(S.casos.filter(c => toca(c) && pasa(c)));
   const resto = ordenar(S.casos.filter(c => abierto(c) && !toca(c) && alcance(c) && pasa(c)));
-  app.append(h("h2", { text: "Te toca actuar (" + mias.length + ")" }));
-  app.append(mias.length ? h("div", { class: "lista" }, mias.map(tarjetaCaso)) : h("p", { class: "peq", text: "No tienes casos pendientes de tu parte." }));
+  if (!S.ctx.consulta){   // Solo consulta no actúa: no se muestra ni el título
+    app.append(h("h2", { text: "Te toca actuar (" + mias.length + ")" }));
+    app.append(mias.length ? h("div", { class: "lista" }, mias.map(tarjetaCaso)) : h("p", { class: "peq", text: "No tienes casos pendientes de tu parte." }));
+  }
   app.append(h("h2", { text: "En seguimiento (" + resto.length + ")" }));
   app.append(resto.length ? h("div", { class: "lista" }, resto.map(tarjetaCaso)) : h("p", { class: "peq", text: "No hay otros casos abiertos para mirar." }));
 }
@@ -1004,6 +1138,8 @@ function faltanteTexto(c){
   const p = faltPend(c);
   return p.map(f => docDe(f.doc).corto + " · debe: " + f.quien + " · pedido " + fmtFecha(f.pedido.slice(0, 10))).join("\n");
 }
+/* Los locales de la lista de Administración, más los nombres antiguos que aún traigan casos guardados. */
+function localesConocidos(){ return LOCALES.concat(Array.from(new Set(S.casos.map(c => c.local).filter(l => l && !LOCALES.includes(l))))); }
 function casosFiltrados(){
   const f = S.filtros, t = norm(f.texto);
   let l = S.casos.filter(c => {
@@ -1030,7 +1166,7 @@ function vistaCasos(app){
       h("div", null, h("label", { for: "f-texto", text: "Buscar" }), h("input", { type: "text", id: "f-texto", value: f.texto, placeholder: "N°, cliente, vendedor…", oninput: cambiar("texto") })),
       sel("f-estado", "estado", "Estado", ESTADOS.map(x => [x, x])),
       sel("f-semaforo", "semaforo", "Semáforo", Object.keys(SEMAFOROS).map(k => [k, SEMAFOROS[k].label])),
-      sel("f-local", "local", "Local", LOCALES.map(x => [x, x])),
+      sel("f-local", "local", "Local", localesConocidos().map(x => [x, x])),
       sel("f-grupo", "grupo", "Grupo", GRUPOS.map(x => [x, x])),
       sel("f-abiertos", "abiertos", "Abiertos o cerrados", [["abiertos","Abiertos"],["cerrados","Cerrados"]]),
       h("div", null, h("button", { type: "button", class: "btn", id: "f-limpiar", text: "Limpiar filtros", onclick: () => {
@@ -1047,7 +1183,7 @@ function actualizarTabla(){
   const lista = casosFiltrados();
   if (S.casos.length === 0){
     cont.replaceChildren(h("div", { class: "vacio" }, h("p", { text: "Aún no hay casos registrados." }),
-      puedeRegistrar() ? h("button", { type: "button", class: "btn primario", id: "vacio-registrar-2", onclick: () => dlgCaso(null), text: "Registrar caso" }) : h("small", { text: "Con tu perfil no puedes registrar casos." })));
+      puedeRegistrar() ? h("button", { type: "button", class: "btn primario", id: "vacio-registrar-2", onclick: () => dlgCaso(null), text: "Registrar caso" }) : null));
     return;
   }
   const cols = ["N°","Día 0","Fecha límite","Cliente","RUT","NV","Grupo / marca","Local","Vendedor","Monto a devolver","Estado","Documento faltante","Días hábiles","Semáforo","Fecha de pago"];
@@ -1124,7 +1260,7 @@ function vistaIndicadores(app){
       h("span", { class: "estado-ind", text: r.txt == null ? "Sin datos" : r.ok ? "Cumple" : "No cumple" })));
   });
   app.append(g, h("h3", { text: "Por local" }));
-  const locales = LOCALES.concat(Array.from(new Set(S.casos.map(c => c.local).filter(l => l && !LOCALES.includes(l)))));
+  const locales = localesConocidos();
   const tb = h("tbody");
   for (const l of locales){
     const cs = S.casos.filter(c => c.local === l);
@@ -1170,118 +1306,6 @@ function vistaProtocolo(app){
     h("p", { text: "Mínimo tres mensajes, siempre por escrito (correo o WhatsApp corporativo). El protocolo pide plantillas fijas, pero no entrega los textos: los borradores están en el detalle de cada caso y deben validarse." }),
     tablaSimple(["Cuándo","Quién","Contenido"], AVISOS_INFO.map(a => [a.cuando, a.quien, a.contenido])));
   app.append(h("p", { class: "peq", text: "Referencia: " + REFERENCIA + "." }));
-}
-
-/* ---- Equipo (solo administración) ---- */
-const eq = { sel: null, res: [], activo: -1, abierta: false, seq: 0 };
-function vistaEquipo(app){
-  if (app.dataset.vista === "equipo" && $("#eq-form")){ actualizarEquipo(); return; }
-  app.dataset.vista = "equipo"; app.replaceChildren();
-  eq.sel = null; eq.res = []; eq.activo = -1; eq.abierta = false;
-  const buscar = h("input", { type: "text", id: "eq-buscar", autocomplete: "off", role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": "eq-lista", placeholder: "Escribe un nombre" });
-  const lista = h("ul", { id: "eq-lista", class: "ta-lista", role: "listbox", "aria-label": "Resultados de la búsqueda", hidden: true });
-  const elegida = h("small", { id: "eq-elegida", text: "Ninguna persona elegida." });
-  const perfil = h("select", { id: "eq-perfil", value: "vendedor" }, PERFILES.filter(x => !x.oculto).map(x => h("option", { value: x.id, text: x.label })));
-  const local = h("select", { id: "eq-local", value: "" }, h("option", { value: "", text: "Elige un local" }), LOCALES.map(l => h("option", { value: l, text: l })));
-  const grupo = h("select", { id: "eq-grupo", value: "" }, h("option", { value: "", text: "Elige un grupo" }), GRUPOS.map(g => h("option", { value: g, text: g })));
-  const cLocal = campo("eq-local", "Local", local), cGrupo = campo("eq-grupo", "Grupo/marca", grupo);
-  const err = h("div", { class: "error", id: "eq-error", role: "alert", hidden: true });
-  const btn = h("button", { type: "submit", class: "btn primario", id: "eq-asignar", text: "Asignar" });
-  const ajustar = () => { const d = PERFILES.find(x => x.id === perfil.value); cLocal.hidden = !d.pide.includes("local"); cGrupo.hidden = !d.pide.includes("grupo"); };
-  perfil.addEventListener("change", ajustar); ajustar();
-
-  const pintar = () => {
-    lista.replaceChildren();
-    lista.hidden = !eq.abierta;
-    buscar.setAttribute("aria-expanded", eq.abierta ? "true" : "false");
-    if (eq.activo >= 0) buscar.setAttribute("aria-activedescendant", "eq-op-" + eq.activo); else buscar.removeAttribute("aria-activedescendant");
-    if (!eq.abierta) return;
-    if (!eq.res.length){ lista.append(h("li", { class: "ta-vacio", role: "presentation", text: "Sin resultados. La búsqueda solo encuentra personas de tu organización en Claude." })); return; }
-    eq.res.forEach((r, i) => lista.append(h("li", { role: "option", id: "eq-op-" + i, class: "ta-op" + (i === eq.activo ? " act" : ""), "aria-selected": i === eq.activo ? "true" : "false",
-      onmousedown: (e) => { e.preventDefault(); elegir(i); }, text: r.name || "Persona sin nombre visible" })));
-  };
-  const elegir = (i) => {
-    const r = eq.res[i]; if (!r) return;
-    if (r.name) S.nombres[r.id] = r.name;
-    eq.sel = { id: r.id, name: r.name || "Persona sin nombre visible" };
-    buscar.value = eq.sel.name; elegida.textContent = "Persona elegida: " + eq.sel.name + ".";
-    eq.abierta = false; eq.activo = -1; pintar();
-  };
-  const consultar = async (q) => {
-    const n = ++eq.seq; let r = [];
-    try { r = (S.user && await S.user.search(q)) || []; } catch(e){ r = []; }
-    if (n !== eq.seq) return;
-    eq.res = Array.isArray(r) ? r.slice(0, 8) : []; eq.activo = eq.res.length ? 0 : -1; eq.abierta = true; pintar();
-  };
-  buscar.addEventListener("input", () => { eq.sel = null; elegida.textContent = "Ninguna persona elegida."; consultar(buscar.value); });
-  buscar.addEventListener("focus", () => consultar(buscar.value));
-  buscar.addEventListener("blur", () => { eq.abierta = false; pintar(); });
-  buscar.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown"){ e.preventDefault(); if (!eq.abierta) consultar(buscar.value); else if (eq.res.length){ eq.activo = (eq.activo + 1) % eq.res.length; pintar(); } }
-    else if (e.key === "ArrowUp"){ e.preventDefault(); if (eq.res.length){ eq.activo = (eq.activo - 1 + eq.res.length) % eq.res.length; eq.abierta = true; pintar(); } }
-    else if (e.key === "Enter"){ if (eq.abierta && eq.activo >= 0){ e.preventDefault(); elegir(eq.activo); } else e.preventDefault(); }
-    else if (e.key === "Escape"){ if (eq.abierta){ e.preventDefault(); e.stopPropagation(); eq.abierta = false; pintar(); } }
-  });
-  eq.cargar = (x) => {
-    eq.sel = { id: x.id, name: nombreDe(x.id) };
-    buscar.value = eq.sel.name; elegida.textContent = "Persona elegida: " + eq.sel.name + ".";
-    perfil.value = x.perfil; ajustar(); local.value = x.local || ""; grupo.value = x.grupo || "";
-    perfil.focus();
-  };
-  const form = h("form", { id: "eq-form", novalidate: true, onsubmit: async (e) => {
-    e.preventDefault(); err.hidden = true;
-    const d = PERFILES.find(x => x.id === perfil.value);
-    if (!eq.sel) return mostrarErr("Busca y elige a una persona de la lista.");
-    if (d.pide.includes("local") && !local.value) return mostrarErr("Elige el local de esta persona.");
-    if (d.pide.includes("grupo") && !grupo.value) return mostrarErr("Elige el grupo de esta persona.");
-    const doc = { perfil: d.id, local: d.pide.includes("local") ? local.value : "", grupo: d.pide.includes("grupo") ? grupo.value : "", asignadoEl: ahoraISO() };
-    btn.disabled = true;
-    try {
-      await S.db.doc("equipo/" + eq.sel.id).set(doc);
-      toast("Perfil «" + d.label + "» asignado a " + eq.sel.name + ".");
-      eq.sel = null; buscar.value = ""; elegida.textContent = "Ninguna persona elegida.";
-    } catch(e2){ mostrarErr(MSG_ERR); }
-    finally { btn.disabled = false; }
-  } },
-    campo("eq-buscar", "Persona", h("div", { class: "ta" }, buscar, lista), null), elegida,
-    campo("eq-perfil", "Perfil", perfil), cLocal, cGrupo, err, h("div", { class: "barra-acc" }, btn));
-  const mostrarErr = (t) => { err.textContent = t; err.hidden = false; };
-  app.append(h("h2", { text: "Equipo" }),
-    h("p", { class: "nota", text: "Asignar un perfil no da acceso a la página. Comparte también la página desde el menú Compartir de Claude, con permiso para contribuir, o la persona no podrá guardar cambios." }),
-    h("section", { class: "card" }, h("h3", { text: "Asignar perfil" }), form),
-    h("section", { class: "card" }, h("h3", { text: "Personas asignadas" }), h("div", { id: "eq-tabla" })),
-    h("section", { class: "card" }, h("h3", { text: "Cobertura de perfiles" }), h("div", { id: "eq-cobertura" })));
-  actualizarEquipo();
-}
-function actualizarEquipo(){
-  const t = $("#eq-tabla"), cob = $("#eq-cobertura"); if (!t || !cob) return;
-  const filas = S.equipo.slice().sort((a, b) => nombreDe(a.id).localeCompare(nombreDe(b.id)));
-  if (!filas.length) t.replaceChildren(h("p", { class: "peq", text: "Aún no hay personas con perfil asignado." }));
-  else {
-    const tb = h("tbody");
-    for (const x of filas){
-      const d = PERFILES.find(q => q.id === x.perfil);
-      tb.append(h("tr", null, h("td", { text: nombreDe(x.id) }), h("td", { text: d.label }), h("td", { text: x.local || x.grupo || "—" }),
-        h("td", null, h("div", { class: "acciones" },
-          h("button", { type: "button", class: "btn chico", id: "eq-cambiar-" + x.id, text: "Cambiar", onclick: () => eq.cargar && eq.cargar(x) }),
-          h("button", { type: "button", class: "btn chico", id: "eq-quitar-" + x.id, text: "Quitar", onclick: () => dlgQuitarEquipo(x) })))));
-    }
-    t.replaceChildren(h("div", { class: "tabla-wrap" }, h("table", { class: "media" }, h("caption", { class: "sr", text: "Personas con perfil asignado" }),
-      h("thead", null, h("tr", null, ["Persona","Perfil","Local o grupo","Acciones"].map(c => h("th", { scope: "col", text: c })))), tb)));
-  }
-  const fijos = [["coord","Angely Algarín"],["calculo","Michelle Ulloa"],["aprob","Félix Llorente"],["nc","Sebastián García"],["pago","Maximiliano Roa"],["web","Pilar Martínez"],["gcom","Francisca Leone"],["ggen","Humberto Leone"]]
-    .map(([id, resp]) => ({ etiqueta: perfilDef(id).label, resp, gente: S.equipo.filter(x => x.perfil === id) }))
-    .concat(GRUPOS.map(g => ({ etiqueta: "Gerente de grupo/marca · " + g, resp: GERENTES[g], gente: S.equipo.filter(x => x.perfil === "gerente" && x.grupo === g) })));
-  cob.replaceChildren(h("div", { class: "tabla-wrap" }, h("table", { class: "media" }, h("caption", { class: "sr", text: "Cobertura de perfiles con responsable fijo" }),
-    h("thead", null, h("tr", null, ["Perfil","Responsable del protocolo","Estado"].map(c => h("th", { scope: "col", text: c })))),
-    h("tbody", null, fijos.map(f => h("tr", null, h("td", { text: f.etiqueta }), h("td", { text: f.resp }),
-      h("td", null, f.gente.length ? h("span", { class: "pill", text: "Asignado" }) : h("span", { class: "tag", text: "Sin asignar" }), f.gente.length ? " " + f.gente.map(x => nombreDe(x.id)).join(", ") : "")))))));
-}
-function dlgQuitarEquipo(x){
-  confirmar("Quitar perfil", ["Se quitará el perfil asignado a " + nombreDe(x.id) + ". La persona seguirá viendo la página en modo solo lectura (Sin perfil asignado)."], "Quitar perfil", async () => {
-    try { await S.db.doc("equipo/" + x.id).delete(); toast("Perfil quitado."); return { ok: true }; }
-    catch(e){ return { error: MSG_ERR }; }
-  });
 }
 
 /* ---- Vista cliente (vista previa interna del seguimiento público) ---- */
@@ -1402,8 +1426,9 @@ function vistaDetalle(c){
   // Etapas
   root.append(bloque("Etapas", etapas(c)));
   // Acciones
-  root.append(bloque("Acciones disponibles",
-    acc.botones.length ? h("div", { class: "acciones" }, acc.botones.map(b => h("button", { type: "button", class: "btn" + (b.primario ? " primario" : ""), id: b.id, disabled: b.disabled, onclick: (e) => b.fn(e.currentTarget), text: b.label }))) : h("p", { class: "peq", text: "Con tu perfil ves este caso en modo lectura." }),
+  // Lo que la persona no puede hacer no aparece, ni como título.
+  if (acc.botones.length || acc.notas.length) root.append(bloque("Acciones disponibles",
+    acc.botones.length ? h("div", { class: "acciones" }, acc.botones.map(b => h("button", { type: "button", class: "btn" + (b.primario ? " primario" : ""), id: b.id, disabled: b.disabled, onclick: (e) => b.fn(e.currentTarget), text: b.label }))) : null,
     acc.notas.map(n => h("p", { class: "nota", text: n }))));
   // Datos y checklist
   root.append(h("div", { class: "dgrid" },
@@ -1462,7 +1487,7 @@ function checklistUI(c){
     box.append(h("div", { class: "check" },
       h("input", { type: "checkbox", id: "chk-" + doc.id, checked: !!c.checklist[doc.id], disabled: !edit, onchange: async (e) => {
         const marca = e.target.checked;
-        const r = await aplicar(c.id, (x) => ({ cambios: { checklist: Object.assign({}, x.checklist, { [doc.id]: marca }) }, accion: (marca ? "Marcó" : "Desmarcó") + " en el checklist: " + doc.corto }), e.target);
+        const r = await aplicar(c.id, (x) => ({ cambios: { checklist: Object.assign({}, x.checklist, { [doc.id]: marca }) }, por: ["registro","validacion_local"], accion: (marca ? "Marcó" : "Desmarcó") + " en el checklist: " + doc.corto }), e.target);
         if (r.error) e.target.checked = !marca;
       } }),
       h("label", { for: "chk-" + doc.id, text: doc.id.slice(1) + ". " + doc.txt })));
@@ -1489,7 +1514,7 @@ function entregarFaltante(id, i, btn){
   aplicar(id, (c) => {
     const fl = c.faltantes[i]; if (!fl || fl.doc !== docId || fl.entregado) return { error: "Ese faltante ya fue marcado." };
     fl.entregado = ahoraISO();
-    return { cambios: { faltantes: c.faltantes, checklist: Object.assign({}, c.checklist, { [docId]: true }) }, accion: "Entregó el faltante: " + docDe(docId).corto };
+    return { cambios: { faltantes: c.faltantes, checklist: Object.assign({}, c.checklist, { [docId]: true }) }, por: ["registro","validacion_local"], accion: "Entregó el faltante: " + docDe(docId).corto };
   }, btn);
 }
 function escalamientoUI(c){
@@ -1534,12 +1559,12 @@ function mensajeUI(c, m){
     h("pre", { text: m.texto }),
     h("div", { class: "acciones" },
       h("button", { type: "button", class: "btn chico", id: "copiar-" + m.tipo, text: "Copiar", onclick: () => copiar(m.texto, m.titulo) }),
-      puedeAviso(m.tipo) ? h("button", { type: "button", class: "btn chico", id: "enviado-" + m.tipo, text: "Marcar como enviado", onclick: (e) => marcarAviso(c.id, m.tipo, e.currentTarget) }) : null,
+      puedeAviso(m.tipo, c) ? h("button", { type: "button", class: "btn chico", id: "enviado-" + m.tipo, text: "Marcar como enviado", onclick: (e) => marcarAviso(c.id, m.tipo, e.currentTarget) }) : null,
       h("span", { class: "peq", text: ult ? "Enviado el " + fmtFechaHora(ult.ts) + " por " + (ult.uid ? (S.nombres[ult.uid] || "Alguien") : (ult.por || "Alguien")) + (enviados.length > 1 ? " (" + enviados.length + " envíos)" : "") : "Sin enviar" })));
 }
 function marcarAviso(id, tipo, btn){
   const info = AVISOS_INFO.find(a => a.tipo === tipo);
-  aplicar(id, (c) => ({ cambios: { avisos: c.avisos.concat([Object.assign({ tipo, ts: ahoraISO(), por: autor().nombre }, autor().uid ? { uid: autor().uid } : {})]) }, accion: "Marcó como enviado el aviso al cliente: " + info.titulo }), btn);
+  aplicar(id, (c) => ({ cambios: { avisos: c.avisos.concat([Object.assign({ tipo, ts: ahoraISO(), por: autor().nombre }, autor().uid ? { uid: autor().uid } : {})]) }, por: tipo === "dia0" ? ["revision","registro"] : tipo === "rojo" ? ["revision","seguimiento"] : ["revision"], accion: "Marcó como enviado el aviso al cliente: " + info.titulo }), btn);
 }
 
 /* =====================================================================
@@ -1548,40 +1573,39 @@ function marcarAviso(id, tipo, btn){
 function accionesDe(c){
   const b = [], notas = [], e = c.estado;
   const add = (id, label, fn, primario, disabled) => b.push({ id, label, fn, primario, disabled });
-  const p = S.u.perfil;
-  if (p === "jefe" && e === "Registrado"){
+  if (e === "Registrado" && habil("validacion_local", c)){
     const falta = docsSinMarcar(c);
     add("acc-validar", "Validar y enviar a Administración", () => dlgValidarEnviar(c.id), true, falta.length > 0);
     if (falta.length) notas.push("No se puede enviar: faltan en el checklist " + falta.map(d => d.id.slice(1) + " (" + d.corto + ")").join(", ") + ". El expediente debe estar completo antes de enviarlo.");
   }
-  if (p === "coord"){
+  if (habil("revision", c)){
     if (revisionPendiente(c)){
       add("acc-completo", "Expediente completo → pasa a aprobación", () => dlgCompleto(c.id), true);
       add("acc-observar", "Observar", () => dlgObservar(c.id));
     } else if (e === "Observado") notas.push("Esperando que se entreguen todos los faltantes para hacer la nueva revisión.");
-    if (e === "Aprobado") add("acc-cerrar", "Cerrar caso como Pagado", () => dlgPago(c.id), true);
-    if (abierto(c)) add("acc-reclamo", c.reclamo ? "Quitar marca de reclamo" : "Marcar reclamo en redes o SERNAC", (btn) => aplicar(c.id, (x) => ({ cambios: { reclamo: !x.reclamo }, accion: x.reclamo ? "Quitó la marca de reclamo en redes o SERNAC" : "Marcó reclamo en redes o SERNAC" }), btn));
+    if (e === "Aprobado" && !habil("pago", c)) add("acc-cerrar", "Cerrar caso como Pagado", () => dlgPago(c.id), true);
+    if (abierto(c)) add("acc-reclamo", c.reclamo ? "Quitar marca de reclamo" : "Marcar reclamo en redes o SERNAC", (btn) => aplicar(c.id, (x) => ({ cambios: { reclamo: !x.reclamo }, por: ["revision"], accion: x.reclamo ? "Quitó la marca de reclamo en redes o SERNAC" : "Marcó reclamo en redes o SERNAC" }), btn));
     add("acc-editar", "Editar datos básicos", () => dlgCaso(c.id));
   }
-  if (["coord","gerente","gcom"].includes(p) && abierto(c)) add("acc-motivo", "Registrar motivo del atraso", () => dlgMotivo(c.id));
-  if (["gerente","gcom"].includes(p)) add("acc-nota", "Agregar nota al historial", () => dlgNota(c.id));
-  if (p === "calculo" && e === "En aprobación") add("acc-calculo", c.montoCalculado == null ? "Registrar monto calculado" : "Corregir monto calculado", () => dlgMonto(c.id), c.montoCalculado == null);
-  if (p === "aprob"){
+  if (abierto(c) && algunoHabil(["revision","seguimiento"], c)) add("acc-motivo", "Registrar motivo del atraso", () => dlgMotivo(c.id));
+  if (habil("seguimiento", c)) add("acc-nota", "Agregar nota al historial", () => dlgNota(c.id));
+  if (habil("calculo", c) && e === "En aprobación") add("acc-calculo", c.montoCalculado == null ? "Registrar monto calculado" : "Corregir monto calculado", () => dlgMonto(c.id), c.montoCalculado == null);
+  if (habil("aprobacion", c)){
     if (e === "En aprobación"){
       add("acc-aprobar", "Aprobar devolución", () => dlgAprobar(c.id), true, c.montoCalculado == null);
       if (c.montoCalculado == null) notas.push("Para aprobar, primero Cálculo del monto debe registrar el monto calculado.");
     }
     if (c.condiciones.credito && ["En aprobación","Aprobado"].includes(e)) add("acc-reversa", "Reversa con financiera", () => dlgReversa(c.id));
   }
-  if (p === "nc" && c.condiciones.factura && ["En aprobación","Aprobado"].includes(e)) add("acc-nc", c.notaCredito ? "Corregir nota de crédito" : "Registrar nota de crédito", () => dlgNC(c.id), !c.notaCredito);
-  if (p === "pago" && e === "Aprobado") add("acc-pago", "Registrar pago", () => dlgPago(c.id), true);
+  if (puedeNC(c)) add("acc-nc", c.notaCredito ? "Corregir nota de crédito" : "Registrar nota de crédito", () => dlgNC(c.id), !c.notaCredito);
+  if (habil("pago", c) && e === "Aprobado") add("acc-pago", "Registrar pago", () => dlgPago(c.id), true);
   return { botones: b, notas };
 }
 function dlgValidarEnviar(id){
   const c = caso(id); if (!c) return;
   if (!checklistCompleto(c)){ toast("Faltan documentos en el checklist. No se puede enviar.", "error"); return; }
   confirmar("Validar y enviar a Administración", ["Confirmas que el expediente de " + c.numero + " cumple el checklist completo. Se enviará a Angely Algarín.", "Recuerda: el cliente debe recibir un aviso cada vez que su caso cambia de estado."], "Validar y enviar", () =>
-    aplicar(id, (x) => !checklistCompleto(x) ? { error: "Faltan documentos en el checklist." } : x.estado !== "Registrado" ? { error: "El caso ya no está en estado Registrado." } : { cambios: { estado: "Enviado a Administración", enviadoAdm: ahoraISO() }, accion: "Validó el expediente contra el checklist y lo envió a Administración" }));
+    aplicar(id, (x) => !checklistCompleto(x) ? { error: "Faltan documentos en el checklist." } : x.estado !== "Registrado" ? { error: "El caso ya no está en estado Registrado." } : { cambios: { estado: "Enviado a Administración", enviadoAdm: ahoraISO() }, por: ["validacion_local"], accion: "Validó el expediente contra el checklist y lo envió a Administración" }));
 }
 function dlgCompleto(id){
   const c = caso(id); if (!c) return;
@@ -1590,7 +1614,7 @@ function dlgCompleto(id){
     "El caso " + c.numero + " pasará a En aprobación y parte el reloj de 24 horas hábiles para el cálculo del monto.",
     sin.length ? h("div", { class: "error", text: "Ojo: en el checklist aún aparecen sin marcar: " + sin.map(d => d.corto).join(", ") + ". Si realmente faltan, usa Observar." }) : null
   ], "Pasa a aprobación", () =>
-    aplicar(id, (x) => !revisionPendiente(x) ? { error: "El caso ya no está pendiente de revisión." } : { cambios: Object.assign({ estado: "En aprobación", expedienteCompleto: ahoraISO() }, x.completoPrimera === null ? { completoPrimera: true } : {}), accion: "Dio el expediente por completo; pasa a aprobación" }));
+    aplicar(id, (x) => !revisionPendiente(x) ? { error: "El caso ya no está pendiente de revisión." } : { cambios: Object.assign({ estado: "En aprobación", expedienteCompleto: ahoraISO() }, x.completoPrimera === null ? { completoPrimera: true } : {}), por: ["revision"], accion: "Dio el expediente por completo; pasa a aprobación" }));
 }
 function dlgObservar(id){
   const c = caso(id); if (!c) return;
@@ -1608,7 +1632,7 @@ function dlgObservar(id){
         const ahora = ahoraISO(), chk = Object.assign({}, x.checklist);
         sel.forEach(s => { chk[s.d.id] = false; });
         return { cambios: Object.assign({ estado: "Observado", checklist: chk, faltantes: x.faltantes.concat(sel.map(s => ({ doc: s.d.id, quien: s.q, pedido: ahora, entregado: null }))) }, x.completoPrimera === null ? { completoPrimera: false } : {}),
-          accion: "Observó el caso. Documentos faltantes: " + sel.map(s => s.d.corto + " (debe: " + s.q + ")").join("; ") };
+          por: ["revision"], accion: "Observó el caso. Documentos faltantes: " + sel.map(s => s.d.corto + " (debe: " + s.q + ")").join("; ") };
       });
     } });
 }
@@ -1619,7 +1643,7 @@ function dlgMonto(id){
     onOk: () => {
       const n = parseInt(inp.value.replace(/\D/g, ""), 10);
       if (!n || n <= 0) return { error: "Ingresa un monto mayor que cero." };
-      return aplicar(id, (x) => x.estado !== "En aprobación" ? { error: "El caso ya no está En aprobación." } : { cambios: { montoCalculado: n, calculadoEl: ahoraISO() }, accion: "Registró el monto calculado: " + fmtMonto(n) });
+      return aplicar(id, (x) => x.estado !== "En aprobación" ? { error: "El caso ya no está En aprobación." } : { cambios: { montoCalculado: n, calculadoEl: ahoraISO() }, por: ["calculo"], accion: "Registró el monto calculado: " + fmtMonto(n) });
     } });
 }
 function dlgAprobar(id){
@@ -1628,12 +1652,12 @@ function dlgAprobar(id){
   if (c.condiciones.credito && c.reversaFinanciera !== "Gestionada") av.push("Hay crédito y la reversa con la financiera no está marcada como Gestionada.");
   if (c.condiciones.factura && !c.notaCredito) av.push("Hay factura y aún no se registra la nota de crédito.");
   confirmar("Aprobar devolución", ["Se aprobará la devolución de " + fmtMonto(c.montoCalculado) + " del caso " + c.numero + "."].concat(av.map(t => h("p", { class: "nota", text: t }))), "Aprobar devolución", () =>
-    aplicar(id, (x) => x.estado !== "En aprobación" || x.montoCalculado == null ? { error: "El caso no está listo para aprobar." } : { cambios: { estado: "Aprobado", aprobadoEl: ahoraISO() }, accion: "Aprobó la devolución por " + fmtMonto(x.montoCalculado) }));
+    aplicar(id, (x) => x.estado !== "En aprobación" || x.montoCalculado == null ? { error: "El caso no está listo para aprobar." } : { cambios: { estado: "Aprobado", aprobadoEl: ahoraISO() }, por: ["aprobacion"], accion: "Aprobó la devolución por " + fmtMonto(x.montoCalculado) }));
 }
 function dlgReversa(id){
   const c = caso(id); if (!c) return;
   const sel = h("select", { id: "rev-estado", value: c.reversaFinanciera || "Pendiente" }, h("option", { value: "Pendiente", text: "Pendiente" }), h("option", { value: "Gestionada", text: "Gestionada" }));
-  dialogo({ titulo: "Reversa con financiera", cuerpo: campo("rev-estado", "Estado de la reversa", sel), onOk: () => aplicar(id, () => ({ cambios: { reversaFinanciera: sel.value }, accion: "Marcó la reversa con financiera como " + sel.value })) });
+  dialogo({ titulo: "Reversa con financiera", cuerpo: campo("rev-estado", "Estado de la reversa", sel), onOk: () => aplicar(id, () => ({ cambios: { reversaFinanciera: sel.value }, por: ["aprobacion"], accion: "Marcó la reversa con financiera como " + sel.value })) });
 }
 function dlgNC(id){
   const c = caso(id); if (!c) return;
@@ -1644,7 +1668,7 @@ function dlgNC(id){
       const n = num.value.trim();
       if (!n) return { error: "Escribe el número de la nota de crédito." };
       if (!esISO(fec.value)) return { error: "Indica una fecha válida." };
-      return aplicar(id, () => ({ cambios: { notaCredito: { numero: n, fecha: fec.value } }, accion: "Registró la nota de crédito " + n + " del " + fmtFecha(fec.value) }));
+      return aplicar(id, () => ({ cambios: { notaCredito: { numero: n, fecha: fec.value } }, por: ["nota_credito"], accion: "Registró la nota de crédito " + n + " del " + fmtFecha(fec.value) }));
     } });
 }
 function dlgPago(id, pre){
@@ -1664,27 +1688,27 @@ function dlgPago(id, pre){
       if (fec.value < c.dia0) return { error: "La fecha de pago no puede ser anterior al Día 0 (" + fmtFecha(c.dia0) + ")." };
       if (fec.value > hoyISO()) return { error: "La fecha de pago no puede ser futura." };
       if (!com.value.trim()) return { error: "Escribe el n° o la referencia del comprobante." };
-      return aplicar(id, (x) => x.estado !== "Aprobado" ? { error: "El caso ya no está Aprobado." } : { cambios: { estado: "Pagado", pago: { fecha: fec.value, medio: med.value, comprobante: com.value.trim() } }, accion: "Registró el pago (" + med.value + ", " + fmtFecha(fec.value) + ", comprobante " + com.value.trim() + "). Caso cerrado" });
+      return aplicar(id, (x) => x.estado !== "Aprobado" ? { error: "El caso ya no está Aprobado." } : { cambios: { estado: "Pagado", pago: { fecha: fec.value, medio: med.value, comprobante: com.value.trim() } }, por: ["pago","revision"], accion: "Registró el pago (" + med.value + ", " + fmtFecha(fec.value) + ", comprobante " + com.value.trim() + "). Caso cerrado" });
     } });
 }
 function dlgMotivo(id){
   const c = caso(id); if (!c) return;
   const ta = h("textarea", { id: "mot-texto", maxlength: "500" }); ta.value = c.motivoAtraso || "";
   dialogo({ titulo: "Motivo del atraso de " + c.numero, cuerpo: campo("mot-texto", "Motivo", ta, "Máximo 500 caracteres. No incluyas datos bancarios."),
-    onOk: () => { const t = ta.value.trim(); if (!t) return { error: "Escribe el motivo del atraso." }; return aplicar(id, () => ({ cambios: { motivoAtraso: t }, accion: "Registró el motivo del atraso: " + t })); } });
+    onOk: () => { const t = ta.value.trim(); if (!t) return { error: "Escribe el motivo del atraso." }; return aplicar(id, () => ({ cambios: { motivoAtraso: t }, por: ["revision","seguimiento"], accion: "Registró el motivo del atraso: " + t })); } });
 }
 function dlgNota(id){
   const c = caso(id); if (!c) return;
   const ta = h("textarea", { id: "nota-texto", maxlength: "500" });
   dialogo({ titulo: "Nota en el historial de " + c.numero, cuerpo: campo("nota-texto", "Nota", ta, "Máximo 500 caracteres."),
-    onOk: () => { const t = ta.value.trim(); if (!t) return { error: "Escribe la nota." }; return aplicar(id, () => ({ cambios: {}, accion: "Nota: " + t })); } });
+    onOk: () => { const t = ta.value.trim(); if (!t) return { error: "Escribe la nota." }; return aplicar(id, () => ({ cambios: {}, por: ["seguimiento"], accion: "Nota: " + t })); } });
 }
 
 /* Registrar o editar caso (un mismo formulario). id = null para registrar. */
 function dlgCaso(id, pre){
   const c = id ? caso(id) : null;
-  if (!c && !puedeRegistrar()){ toast("Con tu perfil no puedes registrar casos.", "error"); return; }
-  const esWeb = S.u.perfil === "web";
+  if (!c && !puedeRegistrar()){ toast("Con tus procesos no puedes registrar casos.", "error"); return; }
+  const esWeb = S.ctx.procesos.has("registro_web") && !S.ctx.procesos.has("registro") && !S.ctx.admin;
   const v = (k, def) => c ? c[k] : (pre && pre[k] != null ? pre[k] : def);
   const inp = (i, val, extra) => h("input", Object.assign({ type: "text", id: i, value: val == null ? "" : val, autocomplete: "off", maxlength: "80" }, extra || {}));
   const origen = h("select", { id: "reg-origen", value: esWeb ? "web" : "local" }, h("option", { value: "local", text: "Local (el cliente firmó en el local)" }), h("option", { value: "web", text: "Web (WhatsApp o teléfono de la empresa)" }));
@@ -1707,12 +1731,18 @@ function dlgCaso(id, pre){
   const nvInp = inp("reg-nv", v("notaVenta", ""), { maxlength: "30" });
   const factInp = inp("reg-factura", v("facturaNumero", ""), { maxlength: "30" });
   const factFecha = h("input", { type: "date", id: "reg-factura-fecha", value: esISO(v("facturaFecha", "")) ? v("facturaFecha", "") : "" });
-  const grupo = h("select", { id: "reg-grupo", value: v("grupo", S.u.perfil === "gerente" ? S.u.grupo : "") }, h("option", { value: "", text: "Elige un grupo" }), GRUPOS.map(g => h("option", { value: g, text: g })));
-  const marca = inp("reg-marca", v("marca", ""));
-  const local = h("select", { id: "reg-local", value: v("local", S.u.local) }, h("option", { value: "", text: "Elige un local" }), LOCALES.map(l => h("option", { value: l, text: l })));
-  const vendUid = !c && cuentaActiva() && S.u.perfil === "vendedor";   // el vendedor con cuenta queda como vendedorUid
+  const grupo = h("select", { id: "reg-grupo", value: v("grupo", "") }, h("option", { value: "", text: "Elige un grupo" }), GRUPOS.map(g => h("option", { value: g, text: g })));
+  // La marca sale de la lista de Administración; si el caso trae una marca fuera de lista, se conserva como opción.
+  const marcaActual = String(v("marca", "") || "");
+  const marca = h("select", { id: "reg-marca", value: marcaActual }, h("option", { value: "", text: "Elige una marca" }),
+    MARCAS.concat(marcaActual && !MARCAS.includes(marcaActual) ? [marcaActual] : []).map(m => h("option", { value: m, text: MARCAS.includes(m) ? m : m + " (fuera de la lista)" })));
+  // Un caso con nombre de local antiguo conserva su texto como opción, para poder editar el resto de sus datos.
+  const localActual = String(v("local", (!S.ctx.admin && S.ctx.locales.length === 1) ? S.ctx.locales[0] : "") || "");
+  const local = h("select", { id: "reg-local", value: localActual }, h("option", { value: "", text: "Elige un local" }),
+    LOCALES.concat(localActual && !LOCALES.includes(localActual) ? [localActual] : []).map(l => h("option", { value: l, text: LOCALES.includes(l) ? l : l + " (nombre antiguo)" })));
+  const vendUid = !c && cuentaActiva() && !S.simulando && !S.ctx.admin && S.ctx.procesos.has("registro");   // quien registra con su cuenta queda como vendedorUid
   const ocultaVend = vendUid || !!(c && c.vendedorUid);
-  const vend = inp("reg-vendedor", v("vendedor", S.u.perfil === "vendedor" && !cuentaActiva() ? S.u.nombre : ""));
+  const vend = inp("reg-vendedor", v("vendedor", ""));
   const monto = inp("reg-monto", c ? String(c.montoInformado) : (pre && pre.montoInformado ? String(pre.montoInformado) : ""), { inputmode: "numeric" });
   const forma = h("select", { id: "reg-forma", value: v("formaPagoOriginal", "") }, h("option", { value: "", text: "Elige una forma de pago" }), FORMAS_PAGO.map(f => h("option", { value: f, text: f })));
   const conds = h("fieldset", { class: "campo" }, h("legend", { text: "Condiciones del caso (activan documentos del checklist)" }),
@@ -1736,13 +1766,13 @@ function dlgCaso(id, pre){
       if (!c && dia0.value > hoyISO()) return { error: "La fecha de la firma no puede ser futura." };
       if (!cliente.value.trim()) return { error: "Escribe el nombre del cliente." };
       if (!grupo.value) return { error: "Elige el grupo." };
-      if (!marca.value.trim()) return { error: "Escribe la marca." };
+      if (!marca.value) return { error: "Elige la marca." };
       if (!local.value) return { error: "Elige el local." };
       if (!ocultaVend && !vend.value.trim() && !(esWeb && !c)) return { error: "Escribe el vendedor de la venta." };
       if (!m || m <= 0) return { error: "Ingresa un monto a devolver mayor que cero." };
       if (!forma.value) return { error: "Elige la forma de pago original." };
       const condiciones = {}; CONDICIONES.forEach(x => { condiciones[x.id] = document.getElementById("reg-c-" + x.id).checked; });
-      const datos = { cliente: cliente.value.trim(), rut: rutGuardar(rutInp.value), notaVenta: nvInp.value.trim(), facturaNumero: factInp.value.trim(), facturaFecha: esISO(factFecha.value) ? factFecha.value : "", telefonoOcorreo: contacto.value.trim(), grupo: grupo.value, marca: marca.value.trim(), local: local.value, montoInformado: m, formaPagoOriginal: forma.value, condiciones };
+      const datos = { cliente: cliente.value.trim(), rut: rutGuardar(rutInp.value), notaVenta: nvInp.value.trim(), facturaNumero: factInp.value.trim(), facturaFecha: esISO(factFecha.value) ? factFecha.value : "", telefonoOcorreo: contacto.value.trim(), grupo: grupo.value, marca: marca.value, local: local.value, montoInformado: m, formaPagoOriginal: forma.value, condiciones };
       if (ocultaVend){ if (vendUid){ datos.vendedor = ""; datos.vendedorUid = S.me.id; } }
       else { datos.vendedor = vend.value.trim(); if (!c) datos.vendedorUid = null; }
       if (!c){
@@ -1762,7 +1792,7 @@ function dlgCaso(id, pre){
         }
         const campos = Object.keys(cambios).filter(k => k !== "reversaFinanciera" && k !== "notaCredito").map(k => nombres[k] || "condiciones");
         if (!campos.length) return { error: "No hay cambios que guardar." };
-        return { cambios, accion: "Editó datos del caso: " + campos.join(", ") };
+        return { cambios, por: ["revision"], accion: "Editó datos del caso: " + campos.join(", ") };
       });
     } });
 }
@@ -2197,9 +2227,9 @@ function pintarRevision(){
       coinc.map(m => h("div", { class: "ci-adj" },
         h("span", { text: "Parece corresponder al caso " + m.c.numero + " (coincide " + m.por.join(" y ") + ")." }),
         h("button", { type: "button", class: "btn chico", id: "ci-act-" + m.c.id, text: "Actualizar ese caso", disabled: !puedeActualizarCaso(m.c), onclick: () => { ci.target = m.c.id; pintarRevision(); } }))),
-      coinc.some(m => !puedeActualizarCaso(m.c)) ? h("p", { class: "peq", text: "Tu perfil no puede actualizar uno de esos casos en su estado actual." }) : null,
+      coinc.some(m => !puedeActualizarCaso(m.c)) ? h("p", { class: "peq", text: "Tus procesos no permiten actualizar uno de esos casos en su estado actual." }) : null,
       h("div", { class: "barra-acc" }, h("button", { type: "button", class: "btn", id: "ci-nuevo", text: "Crear un caso nuevo", disabled: !puedeRegistrar(), onclick: () => { ci.nuevo = true; pintarRevision(); } }),
-        !puedeRegistrar() ? h("small", { text: "Tu perfil no puede registrar casos." }) : null)));
+        !puedeRegistrar() ? h("small", { text: "Tus procesos no permiten registrar casos." }) : null)));
   } else if (actualizando) partes.push(revisionActualizar(caso(ci.target)));
   else partes.push(revisionCrear());
   const faltan = CI_CAMPOS.filter(d => !d.info && !res.campos[d.k] && !(d.soloNuevo && actualizando));
@@ -2233,7 +2263,7 @@ function revisionCrear(){
     extra.length ? h("div", { class: "nota" }, extra.map(t => h("div", { text: t })), h("div", { text: "Estos datos no se usan al crear un caso nuevo: se pueden aplicar después, sobre el caso." })) : null,
     h("p", { class: "peq", text: "Nada se guarda todavía: se abrirá el formulario de registro con estos datos para que los revises. La fecha de la solicitud (Día 0) queda vacía si no se leyó." }),
     h("div", { class: "barra-acc" }, h("button", { type: "button", class: "btn primario", id: "ci-crear", text: "Crear caso nuevo con estos datos", disabled: !puedeRegistrar(), onclick: crearDesdeCI }),
-      !puedeRegistrar() ? h("small", { text: "Tu perfil no puede registrar casos." }) : null));
+      !puedeRegistrar() ? h("small", { text: "Tus procesos no permiten registrar casos." }) : null));
 }
 function crearDesdeCI(){
   const ci = S.ci; if (!ci || !puedeRegistrar()) return;
@@ -2276,23 +2306,23 @@ function revisionActualizar(c){
   const pagoLeido = res.campos.pagoFecha || res.campos.pagoMedio || res.campos.pagoComprobante;
   return h("section", { class: "card", id: "ci-actualizar-sec" }, h("h3", { text: "Actualizar " + c.numero }),
     (ci.modo === "actualizar" && res.campos.numeroCaso && res.campos.numeroCaso.valor !== c.numero) ? h("p", { class: "alerta", text: "Ojo: lo pegado menciona el caso " + res.campos.numeroCaso.valor + ", distinto de este." }) : null,
-    !okDatos ? h("p", { class: "nota", id: "ci-sin-permiso", text: "Tu perfil no puede cambiar estos datos en el estado actual del caso." }) : null,
+    !okDatos ? h("p", { class: "nota", id: "ci-sin-permiso", text: "Tus procesos no permiten cambiar estos datos en el estado actual del caso." }) : null,
     filas.length ? h("div", { class: "tabla-wrap" }, h("table", { class: "media ci-tabla" }, h("thead", null, h("tr", null, ["Usar","Campo","Valor actual","Valor leído"].map(t => h("th", { scope: "col", text: t })))), h("tbody", null, filas))) : h("p", { class: "peq", text: "No se leyeron datos del caso para actualizar." }),
     conds.length ? h("fieldset", { class: "campo" }, h("legend", { text: "Condiciones detectadas (se marcarán como verdaderas)" }), conds.map(x => h("div", { class: "check" }, h("input", { type: "checkbox", id: "ci-cond-" + x.id, checked: okDatos, disabled: !okDatos }), h("label", { for: "ci-cond-" + x.id, text: x.txt })))) : null,
     dia0Leido && dia0Leido !== c.dia0 ? h("p", { class: "nota", id: "ci-dia0", text: "La fecha de solicitud leída (" + fmtFecha(dia0Leido) + ") difiere del Día 0 registrado (" + fmtFecha(c.dia0) + "). Cámbiala desde Editar datos básicos si corresponde." }) : null,
     docsSug.length ? h("fieldset", { class: "campo" }, h("legend", { text: "Documentos que parecen venir en lo pegado" }),
       docsSug.map(id => h("div", { class: "check" }, h("input", { type: "checkbox", id: "ci-doc-" + id, checked: false, disabled: !okChk }), h("label", { for: "ci-doc-" + id, text: docDe(id).txt }))),
-      !okChk ? h("small", { text: "Tu perfil no puede marcar el checklist en el estado actual del caso." }) : h("small", { text: "Marca solo los que realmente estén en el expediente." })) : null,
+      !okChk ? h("small", { text: "Tus procesos no permiten marcar el checklist en el estado actual del caso." }) : h("small", { text: "Marca solo los que realmente estén en el expediente." })) : null,
     (ncN || ncF) ? h("fieldset", { class: "campo" }, h("legend", { text: "Nota de crédito leída" }),
       h("div", { class: "check" }, h("input", { type: "checkbox", id: "ci-nc", checked: puedeNC(c) && !!ncDif, disabled: !puedeNC(c) }), h("label", { for: "ci-nc", text: "Registrar esta nota de crédito" })),
       campo("ci-nc-num", "N° de nota de crédito", h("input", { type: "text", id: "ci-nc-num", maxlength: "40", value: ncN ? ncN.valor : (c.notaCredito ? c.notaCredito.numero : "") })),
       campo("ci-nc-fecha", "Fecha de emisión", h("input", { type: "date", id: "ci-nc-fecha", value: ncF ? ncF.valor : (c.notaCredito ? c.notaCredito.fecha : "") })),
-      !puedeNC(c) ? h("small", { text: "Tu perfil no puede registrar la nota de crédito en este caso." }) : null) : null,
+      !puedeNC(c) ? h("small", { text: "Tus procesos no permiten registrar la nota de crédito en este caso." }) : null) : null,
     pagoLeido ? h("div", { class: "nota", id: "ci-pago" }, h("p", { text: infoExtra(res).filter(t => t.indexOf("Datos de pago") === 0)[0] }),
       puedePago(c) ? h("button", { type: "button", class: "btn", id: "ci-abrir-pago", text: "Abrir registro de pago con estos datos", onclick: () => {
         const pre = { fecha: res.campos.pagoFecha ? res.campos.pagoFecha.valor : "", medio: res.campos.pagoMedio ? res.campos.pagoMedio.valor : "", comprobante: res.campos.pagoComprobante ? res.campos.pagoComprobante.valor : "" };
         const id = c.id; cerrarCI(); S.detalle = id; render(); dlgPago(id, pre);
-      } }) : h("p", { class: "peq", text: "Se leyeron datos de pago, pero tu perfil no puede registrarlo." })) : null,
+      } }) : h("p", { class: "peq", text: "Se leyeron datos de pago, pero tus procesos no permiten registrarlo." })) : null,
     h("p", { class: "peq", text: "Nada se guarda hasta que pulses el botón. Los datos que no se leyeron no se borran." }),
     h("div", { class: "barra-acc" }, h("button", { type: "button", class: "btn primario", id: "ci-aplicar", text: "Aplicar cambios marcados", onclick: aplicarCI })));
 }
@@ -2318,10 +2348,13 @@ async function aplicarCI(){
   if (!sel.length && !conds.length && !docs.length && !nc) return mostrarErrCI("Marca al menos un dato para aplicar.");
   const btn = $("#ci-aplicar"); if (btn) btn.disabled = true;
   const r = await aplicar(id, (x) => {
-    if ((sel.length || conds.length) && !puedeDatos(x)) return { error: "Tu perfil no puede cambiar estos datos en el estado actual del caso." };
-    if (docs.length && !puedeChecklist(x)) return { error: "Tu perfil no puede marcar el checklist en el estado actual del caso." };
-    if (nc && !puedeNC(x)) return { error: "Tu perfil no puede registrar la nota de crédito en este caso." };
-    const cambios = {}, nombres = [];
+    if ((sel.length || conds.length) && !puedeDatos(x)) return { error: "Tus procesos no permiten cambiar estos datos en el estado actual del caso." };
+    if (docs.length && !puedeChecklist(x)) return { error: "Tus procesos no permiten marcar el checklist en el estado actual del caso." };
+    if (nc && !puedeNC(x)) return { error: "Tus procesos no permiten registrar la nota de crédito en este caso." };
+    const cambios = {}, nombres = [], porCI = [];
+    if (sel.length || conds.length) porCI.push("revision", "registro", "validacion_local");
+    if (docs.length) porCI.push("registro", "validacion_local");
+    if (nc) porCI.push("nota_credito");
     sel.forEach(([d, v]) => { cambios[d.caso] = d.k === "rut" ? rutGuardar(v) : v; nombres.push(d.et); });
     if (conds.length){
       const cn = Object.assign({}, x.condiciones); conds.forEach(k => { cn[k] = true; });
@@ -2330,7 +2363,7 @@ async function aplicarCI(){
     }
     if (docs.length){ cambios.checklist = Object.assign({}, x.checklist); docs.forEach(k => { cambios.checklist[k] = true; }); nombres.push("checklist (" + docs.map(k => docDe(k).corto).join(", ") + ")"); }
     if (nc){ cambios.notaCredito = nc; nombres.push("nota de crédito"); }
-    return { cambios, accion: "Actualizó con carga inteligente: " + nombres.join(", ") };
+    return { cambios, por: porCI, accion: "Actualizó con carga inteligente: " + nombres.join(", ") };
   });
   if (btn) btn.disabled = false;
   if (r.error){ if (S.ci === ci) mostrarErrCI(r.error); return; }

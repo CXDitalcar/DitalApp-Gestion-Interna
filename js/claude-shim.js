@@ -1,15 +1,16 @@
 // Adaptador: el prototipo de Devoluciones se escribió para las capacidades de los artefactos de Claude
 // (window.claude.use("db" | "user" | "sample")). Aquí se implementan esas mismas interfaces sobre
-// Supabase, para no reescribir las reglas del protocolo. El filtro por perfil lo hace Supabase (RLS).
+// Supabase, para no reescribir las reglas del protocolo. Qué casos ve cada persona lo filtra Supabase (RLS),
+// según los procesos de devoluciones, locales y marcas de su ficha en Administración (dito_usuarios; ver 008).
 //
-//   db     → tablas dito_dev_casos (colección "casos") y dito_dev_equipo (colección "equipo")
-//   user   → sesión de Supabase + tabla dito_personas (nombres) + dito_es_admin()
+//   db     → tabla dito_dev_casos (colección "casos"). La tabla dito_dev_equipo (perfil antiguo) ya no se usa.
+//   user   → sesión de Supabase + tabla dito_personas (nombres) + dito_es_admin() (canEdit = administrador del sitio)
 //   sample → no disponible todavía (la carga inteligente necesita una clave de IA en un servidor)
 (function () {
   const D = window.DITO;
   if (!D) return;
   const sb = D.sb;
-  const TABLAS = { casos: "dito_dev_casos", equipo: "dito_dev_equipo" };
+  const TABLAS = { casos: "dito_dev_casos" };
 
   const lista = (tabla) => sb.from(tabla).select("id,data").limit(5000);
 

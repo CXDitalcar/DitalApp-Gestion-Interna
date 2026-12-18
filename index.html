@@ -176,9 +176,8 @@ footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16
       aviso.textContent = "Tu acceso está desactivado. Si crees que es un error, escribe a Experiencia de Clientes."; aviso.hidden = false; return;
     }
     const sinRol = !p.admin && (!p.registrado || !p.cargo);
-    // Proceso asignado directamente por un administrador (perfil en Devoluciones): se ve aunque falte el cargo.
-    let tieneDev = false;
-    if (!p.admin){ try { const { data } = await D.sb.from("dito_dev_equipo").select("id").eq("id", session.user.id).maybeSingle(); tieneDev = !!data; } catch(e){} }
+    // Procesos de Devoluciones asignados por un administrador en la ficha (o Solo consulta): se ven aunque falte el cargo.
+    const tieneDev = !p.admin && ((Array.isArray(p.dev_procesos) && p.dev_procesos.length > 0) || p.dev_consulta === true);
     const fb = $("#f-buscar");
     if (!fb.dataset.listo){ fb.dataset.listo = "1"; fb.addEventListener("submit", (e) => { e.preventDefault(); const v = $("#q-buscar").value.trim(); if (v.length < 3){ $("#q-buscar").focus(); return; }
       try { sessionStorage.setItem("dito-buscar", v); } catch(_){} location.href = "seguimiento/"; }); }
@@ -196,7 +195,7 @@ footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16
     $("#sub").textContent = [p.cargo_nombre, (p.locales || []).join(" · ")].filter(Boolean).join(" — ") || "Elige qué quieres gestionar hoy.";
     const todo = p.admin || p.ve_todo, areas = p.areas || [];
     const enArea = (lista) => todo || lista.some(a => areas.includes(a));
-    // Devoluciones: áreas Administración y Comercial, o quien tenga un perfil asignado en el módulo.
+    // Devoluciones: áreas Administración y Comercial, o quien tenga procesos de Devoluciones asignados en su ficha.
     ocultar($("#c-devoluciones"), !(enArea(["ADMINISTRACION", "COMERCIAL"]) || tieneDev));
     let verRuta = false;
     try { const { data } = await D.sb.rpc("dito_ruta_mi_acceso"); verRuta = !!(data && data.locales && data.locales.length); } catch(e){}

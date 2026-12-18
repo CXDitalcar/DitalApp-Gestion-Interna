@@ -46,6 +46,7 @@ legend{font-size:.88rem;font-weight:600;padding:0 6px}
 .msg{margin-top:14px;font-size:.92rem;border-radius:10px;padding:10px 12px}
 .msg.err{background:#fbe9e9;border:1px solid var(--rojo);color:#6d1520}
 .msg.ok{background:#eaf4ec;border:1px solid #2E7D4F;color:#1d5133}
+.msg.adv{background:#fdf3dc;border:1px solid #C98A00;color:#5a3d00}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--borde);margin:18px 0}
 .tab{min-height:44px;padding:0 16px;border:1px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;font:600 .95rem Montserrat,Inter,sans-serif;color:var(--texto2);cursor:pointer}
 .tab[aria-selected=true]{background:#fff;border-color:var(--borde);color:var(--rojo);box-shadow:inset 0 3px 0 var(--rojo)}
@@ -177,6 +178,15 @@ footer{background:var(--burdeos);color:var(--crema);text-align:center;padding:16
       <label class="chk"><input type="checkbox" id="fu-areas-cargo" checked> Usar las del cargo</label>
       <div class="checks" id="fu-areas" hidden></div>
     </fieldset>
+    <fieldset id="fu-dev">
+      <legend>Devoluciones: procesos que gestiona</legend>
+      <p class="ayuda">El alcance sale de los locales y marcas de esta ficha. En Seguimiento, sin marcas = todas las marcas.</p>
+      <div class="msg adv" id="fu-dev-falta" role="status" hidden>Falta ejecutar el archivo 008 en Supabase.</div>
+      <div class="checks" id="fu-dev-procesos"></div>
+      <label class="chk"><input type="checkbox" id="fu-dev-consulta"> <span>Solo consulta</span></label>
+      <p class="ayuda">Solo consulta ve todos los casos, sin poder hacer nada. No se combina con los procesos.</p>
+      <div class="msg adv" id="fu-dev-aviso" role="status" hidden></div>
+    </fieldset>
     <label class="chk" style="margin-top:16px"><input type="checkbox" id="fu-activo" checked> Activo</label>
     <p class="ayuda">No se borra a nadie: se desactiva o se reemplaza.</p>
     <div class="msg err" id="fu-err" role="alert" hidden></div>
@@ -236,6 +246,8 @@ const $ = (s, r) => (r || document).querySelector(s);
 
 const LOCALES = ["Cantagallo","Chery Norte","Geely Norte","Chery Alameda","Geely Alameda","Stellantis Nueva Tobalaba","KGM-JMC Nueva Tobalaba","Seminuevos Nueva Tobalaba","BYD Nueva Tobalaba","Chery-MMC Tobalaba","Geely Tobalaba","Chery-Renault Vespucio","Seminuevos Florida","Geely Florida","Chery Florida","Stellantis Costanera","Astara Costanera","Geely Costanera"];
 const MARCAS = ["Fiat","Jeep","RAM","Peugeot","Citroën","Leapmotor","Chery","Mitsubishi","Renault","Nissan","JMC","KGM","GAC","Geely","BYD"];
+// Procesos de Devoluciones (mismas claves que supabase/008_dito_dev_procesos.sql y devoluciones/index.html).
+const DEV_PROCESOS = [["registro","Registro y expediente"],["registro_web","Registro web"],["validacion_local","Validación del local"],["revision","Revisión del expediente"],["calculo","Cálculo del monto"],["aprobacion","Aprobación"],["nota_credito","Nota de crédito"],["pago","Pago"],["seguimiento","Seguimiento y escalamiento"]];
 const AREAS = [["ADMINISTRACION","Administración"],["VENTAS","Ventas"],["COMERCIAL","Comercial"]];
 const ALCANCES = [["LOCAL","Local"],["MULTILOCAL","Multilocal"],["MARCA","Marca"],["ZONA","Zona"],["RED","Red"]];
 const RE_CORREO = /^[^@\s]+@ditalcar\.cl$/;
@@ -263,6 +275,7 @@ const MAPA_ALIAS = {};
 Object.keys(ALIAS).forEach(cod => ALIAS[cod].forEach(a => { MAPA_ALIAS[a] = cod; }));
 
 let cargos = [], usuarios = [], personas = [];
+let devOk = true;         // false si la base aún no tiene el archivo 008 (columnas dev_procesos y dev_consulta)
 let filtro = "todos";
 let editando = null;      // usuario en edición (null = alta)
 let reemplazando = null;  // usuario en reemplazo
@@ -332,10 +345,17 @@ async function cargarCargos(){
   if (error) throw error;
   cargos = data || [];
 }
+function falta008(e){ return !!e && (e.code === "42703" || e.code === "PGRST204" || /dev_procesos|dev_consulta/.test(String(e.message || ""))); }
 async function cargarUsuarios(){
-  const { data, error } = await D.sb.from("dito_usuarios").select("id,email,nombre,cargo,cargo_texto,locales,marcas,alcance,areas,activo,auth_id,actualizado,actualizado_por").order("nombre", { ascending: true });
-  if (error) throw error;
-  usuarios = data || [];
+  const base = "id,email,nombre,cargo,cargo_texto,locales,marcas,alcance,areas,activo,auth_id,actualizado,actualizado_por";
+  let r = await D.sb.from("dito_usuarios").select(base + ",dev_procesos,dev_consulta").order("nombre", { ascending: true });
+  if (r.error && falta008(r.error)){
+    // El archivo 008 aún no se ejecutó: la página sigue funcionando sin los procesos de Devoluciones.
+    devOk = false;
+    r = await D.sb.from("dito_usuarios").select(base).order("nombre", { ascending: true });
+  } else if (!r.error) devOk = true;
+  if (r.error) throw r.error;
+  usuarios = r.data || [];
 }
 async function cargarPersonas(){
   const { data, error } = await D.sb.from("dito_personas").select("id,email,nombre").order("nombre", { ascending: true });
@@ -392,6 +412,14 @@ function usuariosFiltrados(){
     return true;
   });
 }
+// Procesos de Devoluciones de la ficha, como etiquetas (o "—" si no tiene o la base aún no tiene el archivo 008).
+function devTags(u){
+  if (!devOk) return "—";
+  if (u.dev_consulta) return h("span", { class: "tag", text: "Solo consulta" });
+  const ps = DEV_PROCESOS.filter(p => (u.dev_procesos || []).indexOf(p[0]) >= 0);
+  if (!ps.length) return "—";
+  return h("span", null, ps.map(p => h("span", { class: "tag", text: p[1] })));
+}
 function renderUsuarios(){
   const cont = $("#lista-usuarios"); vaciar(cont);
   const lista = usuariosFiltrados();
@@ -410,6 +438,7 @@ function renderUsuarios(){
       celda("Correo", false, u.email),
       celda("Cargo", false, cargoV),
       celda("Locales", false, (u.locales && u.locales.length) ? u.locales.join(", ") : "—"),
+      celda("Devoluciones", false, devTags(u)),
       celda("Estado", false, estadoV),
       celda("Acciones", false,
         h("div", { class: "acciones" },
@@ -418,7 +447,7 @@ function renderUsuarios(){
     ));
   });
   cont.appendChild(h("table", { class: "tabla", "aria-label": "Usuarios" },
-    h("thead", null, h("tr", null, ["Nombre","Correo","Cargo","Locales","Estado","Acciones"].map(t => h("th", { scope: "col", text: t })))),
+    h("thead", null, h("tr", null, ["Nombre","Correo","Cargo","Locales","Devoluciones","Estado","Acciones"].map(t => h("th", { scope: "col", text: t })))),
     tbody));
 }
 
@@ -512,11 +541,43 @@ function abrirUsuario(u, previo){
   $("#fu-areas-cargo").checked = usarCargo;
   llenarChecks($("#fu-areas"), AREAS, usarCargo ? [] : u.areas);
   $("#fu-areas").hidden = usarCargo;
+  dibujarDev(u);
   $("#fu-activo").checked = u ? !!u.activo : true;
   $("#d-usuario").showModal();
   (previo && previo.email ? $("#fu-cargo") : $("#fu-nombre")).focus();
 }
 $("#fu-areas-cargo").addEventListener("change", e => { $("#fu-areas").hidden = e.target.checked; });
+
+// ---------- Devoluciones: procesos de la ficha ----------
+function dibujarDev(u){
+  const cont = $("#fu-dev-procesos"); vaciar(cont);
+  const sel = (u && u.dev_procesos) || [];
+  DEV_PROCESOS.forEach(p => {
+    const i = h("input", { type: "checkbox", id: "fu-dev-" + p[0], value: p[0] });
+    i.checked = sel.indexOf(p[0]) >= 0; i.disabled = !devOk;
+    cont.appendChild(h("label", { class: "chk", for: "fu-dev-" + p[0] }, i, h("span", { text: p[1] })));
+  });
+  const co = $("#fu-dev-consulta");
+  co.checked = !!(u && u.dev_consulta); co.disabled = !devOk;
+  if (co.checked) devProcesosInputs().forEach(i => { i.checked = false; });
+  $("#fu-dev-falta").hidden = devOk;
+  avisoDev();
+}
+function devProcesosInputs(){ return Array.prototype.slice.call($("#fu-dev-procesos").querySelectorAll("input")); }
+// Registro y Validación del local ven por locales: si la ficha no tiene, se avisa (no se bloquea el guardado).
+function avisoDev(){
+  const av = $("#fu-dev-aviso"), marcados = leerChecks($("#fu-dev-procesos"));
+  const usaLocales = devOk && !$("#fu-dev-consulta").checked && (marcados.indexOf("registro") >= 0 || marcados.indexOf("validacion_local") >= 0);
+  const sinLocales = leerChecks($("#fu-locales")).length === 0;
+  setMsg(av, (usaLocales && sinLocales) ? "Registro y expediente y Validación del local ven los casos de los locales de la ficha, y esta ficha no tiene locales: la persona no verá ningún caso. Marca sus locales arriba." : "");
+}
+$("#fu-dev").addEventListener("change", ev => {
+  const t = ev.target;
+  if (t.id === "fu-dev-consulta"){ if (t.checked) devProcesosInputs().forEach(i => { i.checked = false; }); }
+  else if (t.checked) $("#fu-dev-consulta").checked = false;
+  avisoDev();
+});
+$("#fu-locales").addEventListener("change", avisoDev);
 $("#fu-cancelar").addEventListener("click", () => $("#d-usuario").close());
 $("#b-agregar").addEventListener("click", () => abrirUsuario(null));
 
@@ -536,6 +597,11 @@ $("#f-usuario").addEventListener("submit", async ev => {
     areas: $("#fu-areas-cargo").checked ? null : leerChecks($("#fu-areas")),
     activo: $("#fu-activo").checked
   };
+  if (devOk){
+    const consulta = $("#fu-dev-consulta").checked;
+    campos.dev_consulta = consulta;
+    campos.dev_procesos = consulta ? [] : leerChecks($("#fu-dev-procesos"));
+  }
   await ocupado($("#fu-guardar"), "Guardando…", async () => {
     try {
       let r;
@@ -546,7 +612,12 @@ $("#f-usuario").addEventListener("submit", async ev => {
       $("#d-usuario").close();
       avisoOk(eraEdicion ? "Cambios guardados." : "Usuario agregado.");
       await recargar();
-    } catch(e){ setMsg(err, "No se pudo guardar. " + errTexto(e, "Intenta de nuevo.")); }
+    } catch(e){
+      if (devOk && falta008(e)){
+        devOk = false; dibujarDev(editando); renderUsuarios();
+        setMsg(err, "Falta ejecutar el archivo 008 en Supabase. Pulsa Guardar otra vez para guardar el resto de la ficha.");
+      } else setMsg(err, "No se pudo guardar. " + errTexto(e, "Intenta de nuevo."));
+    }
   });
 });
 
